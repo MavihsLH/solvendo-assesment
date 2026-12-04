@@ -1,0 +1,329 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+check_format.py
+claims.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="check_format.py">
+#!/usr/bin/env python3
+"""Format checker for Problem B.
+
+Checks that answers.json is well-formed. It does NOT tell you your score,
+and it does not look at whether your verdicts are correct.
+
+    python3 check_format.py answers.json claims.json
+"""
+import json
+import sys
+
+VERDICTS = {"supported", "contradicted", "unverifiable"}
+REQUIRED = {"claim_id", "verdict", "confidence", "primary_source", "reasoning"}
+
+
+def main(answers_path, claims_path):
+    problems = []
+
+    try:
+        answers = json.load(open(answers_path, encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"FAIL: no such file: {answers_path}")
+        return 1
+    except json.JSONDecodeError as e:
+        print(f"FAIL: {answers_path} is not valid JSON — {e}")
+        return 1
+
+    try:
+        claims = json.load(open(claims_path, encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"FAIL: no such file: {claims_path}")
+        return 1
+
+    if not isinstance(answers, list):
+        print("FAIL: answers.json must be a JSON array of objects")
+        return 1
+
+    want = [c["claim_id"] for c in claims]
+    got = [a.get("claim_id") for a in answers if isinstance(a, dict)]
+
+    for cid in want:
+        if cid not in got:
+            problems.append(f"missing an answer for {cid}")
+    for cid in got:
+        if cid not in want:
+            problems.append(f"{cid} is not a claim in claims.json")
+    dupes = {c for c in got if got.count(c) > 1}
+    for c in sorted(dupes):
+        problems.append(f"{c} answered more than once")
+
+    for i, a in enumerate(answers):
+        where = a.get("claim_id", f"entry {i}") if isinstance(a, dict) else f"entry {i}"
+        if not isinstance(a, dict):
+            problems.append(f"{where}: not a JSON object")
+            continue
+        for k in sorted(REQUIRED - set(a)):
+            problems.append(f"{where}: missing field {k!r}")
+        v = a.get("verdict")
+        if v is not None and v not in VERDICTS:
+            problems.append(f"{where}: verdict {v!r} must be one of {sorted(VERDICTS)}")
+        c = a.get("confidence")
+        if c is not None:
+            if not isinstance(c, (int, float)) or isinstance(c, bool):
+                problems.append(f"{where}: confidence must be a number, got {c!r}")
+            elif not (0.34 <= c <= 1.0):
+                problems.append(f"{where}: confidence {c} is outside 0.34 to 1.0")
+        r = a.get("reasoning")
+        if isinstance(r, str) and not r.strip():
+            problems.append(f"{where}: reasoning is empty")
+        src = a.get("primary_source")
+        if v in {"supported", "contradicted"} and isinstance(src, str) and not src.strip():
+            problems.append(f"{where}: verdict is {v} but primary_source is empty")
+
+    if problems:
+        print(f"FAIL: {len(problems)} problem(s) in {answers_path}\n")
+        for p in problems[:30]:
+            print("  " + p)
+        if len(problems) > 30:
+            print(f"  ... and {len(problems) - 30} more")
+        return 1
+
+    print(f"OK: {answers_path} is well-formed — {len(answers)} answers.")
+    print("This says nothing about whether they are correct.")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print(__doc__)
+        sys.exit(2)
+    sys.exit(main(sys.argv[1], sys.argv[2]))
+</file>
+
+<file path="claims.json">
+[
+  {
+    "claim_id": "c-01",
+    "claim": "The BBNJ Agreement — the UNCLOS agreement on marine biodiversity beyond national jurisdiction, often called the High Seas Treaty — entered into force on 17 January 2026.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-02",
+    "claim": "The World Trade Organization currently has 164 members.",
+    "stated_source": "WTO, 'Members and Observers'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-03",
+    "claim": "Sweden deposited its instrument of accession to the North Atlantic Treaty on 7 March 2024, becoming NATO's 32nd member country.",
+    "stated_source": "NATO, 'Member countries'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-04",
+    "claim": "Before notifying its withdrawal from the International Criminal Court, the Hungarian government commissioned an internal legal assessment which concluded that withdrawal would not affect its existing cooperation obligations in pending cases.",
+    "stated_source": "Reported in regional press coverage of the withdrawal.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-05",
+    "claim": "The Rome Statute of the International Criminal Court currently has 137 states parties.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-06",
+    "claim": "The North Atlantic Treaty was signed on 4 April 1949 by twelve countries.",
+    "stated_source": "NATO, 'Member countries'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-07",
+    "claim": "Tonga became the 100th state party to the Treaty on the Prohibition of Nuclear Weapons when it joined on 7 July 2026.",
+    "stated_source": "ICAN press release, July 2026.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-08",
+    "claim": "The Arms Trade Treaty entered into force on 24 December 2014.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-09",
+    "claim": "Article 126 of the Rome Statute specifies that the Statute entered into force on 1 July 2002.",
+    "stated_source": "Rome Statute of the International Criminal Court, Article 126.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-10",
+    "claim": "The United States has withdrawn from the Paris Agreement on one occasion, with the withdrawal taking effect on 4 November 2020.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-11",
+    "claim": "Timor-Leste became a member of the World Trade Organization on 30 August 2024.",
+    "stated_source": "WTO, 'Members and Observers'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-12",
+    "claim": "At the most recent closed-door session of the WTO General Council, a majority of delegations privately indicated they would not support reopening the accession file of any applicant currently under sanctions.",
+    "stated_source": "Trade diplomats, speaking on condition of anonymity.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-13",
+    "claim": "The United States signed the Rome Statute on 31 December 2000 and has never ratified it.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-14",
+    "claim": "Finland and Sweden both joined NATO in 2023.",
+    "stated_source": "NATO, 'Member countries'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-15",
+    "claim": "The Treaty on the Prohibition of Nuclear Weapons entered into force on 22 January 2021.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-16",
+    "claim": "Tonga signed the Treaty on the Prohibition of Nuclear Weapons and subsequently ratified it on 7 July 2026.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-17",
+    "claim": "The Arms Trade Treaty currently has 130 states parties.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-18",
+    "claim": "The number of staff assigned to the UN Secretariat's treaty depositary section was reduced during the 2026 liquidity measures.",
+    "stated_source": "UN budget documentation.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-19",
+    "claim": "The BBNJ Agreement provides that it enters into force 60 days after the deposit of the sixtieth instrument of ratification, approval, acceptance or accession.",
+    "stated_source": "BBNJ Agreement, Article 68(1).",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-20",
+    "claim": "In 2019 the United States informed the United Nations that it does not intend to become a party to the Arms Trade Treaty, and that it has no legal obligations arising from its 2013 signature.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-21",
+    "claim": "Comoros became the World Trade Organization's 166th member when it acceded on 21 August 2024.",
+    "stated_source": "WTO, 'Members and Observers'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-22",
+    "claim": "The Paris Agreement entered into force on 4 November 2016.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-23",
+    "claim": "A confidential annex to the most recent IAEA Board of Governors report sets out a verification timetable that has not been made public.",
+    "stated_source": "Diplomatic sources familiar with the report.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-24",
+    "claim": "The Russian Federation signed the Rome Statute on 13 September 2000 and has never ratified it.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-25",
+    "claim": "North Macedonia became NATO's 30th member country on 27 March 2020.",
+    "stated_source": "NATO, 'Member countries'.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-26",
+    "claim": "The Treaty on the Prohibition of Nuclear Weapons currently has 96 states parties.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-27",
+    "claim": "Several delegations to the first TPNW Review Conference privately circulated a draft text that was withdrawn before formal tabling.",
+    "stated_source": "Conference participants.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-28",
+    "claim": "As of December 2026, 117 states had signed the BBNJ Agreement.",
+    "stated_source": "United Nations Treaty Collection, depositary status.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-29",
+    "claim": "The drafting committee that produced the final text of the BBNJ Agreement held more closed sessions than open ones.",
+    "stated_source": "Procedural accounts of the negotiations.",
+    "as_of": "2026-12-04"
+  },
+  {
+    "claim_id": "c-30",
+    "claim": "Montenegro joined NATO on 5 June 2017.",
+    "stated_source": "NATO, 'Member countries'.",
+    "as_of": "2026-12-04"
+  }
+]
+</file>
+
+</files>

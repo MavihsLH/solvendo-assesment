@@ -1,0 +1,290 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+check_format.py
+register_a.csv
+register_b.csv
+sample_key.csv
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="check_format.py">
+#!/usr/bin/env python3
+"""Format checker for Problem A.
+
+Checks that matches.csv is well-formed. It does NOT tell you your score,
+and it does not look at whether your matches are correct.
+
+    python3 check_format.py matches.csv
+"""
+import csv
+import re
+import sys
+
+A_RE = re.compile(r"^A\d{6}$")
+B_RE = re.compile(r"^B\d{6}$")
+
+
+def main(path):
+    problems = []
+    seen = set()
+    rows = 0
+
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            for i, row in enumerate(csv.reader(f), start=1):
+                if not row or (len(row) == 1 and not row[0].strip()):
+                    continue
+                rows += 1
+                if i == 1 and row[:2] == ["a_record_id", "b_record_id"]:
+                    problems.append(
+                        "line 1: looks like a header row. matches.csv must have NO header."
+                    )
+                    continue
+                if len(row) != 2:
+                    problems.append(f"line {i}: {len(row)} columns, expected exactly 2")
+                    continue
+                a, b = row[0].strip(), row[1].strip()
+                if not A_RE.match(a):
+                    problems.append(f"line {i}: {a!r} is not an A-record id (expected A123456)")
+                if not B_RE.match(b):
+                    problems.append(f"line {i}: {b!r} is not a B-record id (expected B123456)")
+                if (a, b) in seen:
+                    problems.append(f"line {i}: duplicate pair {a},{b}")
+                seen.add((a, b))
+                if len(problems) > 20:
+                    problems.append("... stopping after 20 problems")
+                    break
+    except FileNotFoundError:
+        print(f"FAIL: no such file: {path}")
+        return 1
+    except UnicodeDecodeError as e:
+        print(f"FAIL: {path} is not valid UTF-8 ({e})")
+        return 1
+
+    if rows == 0:
+        print("FAIL: the file is empty")
+        return 1
+
+    if problems:
+        print(f"FAIL: {len(problems)} problem(s) in {path}\n")
+        for p in problems:
+            print("  " + p)
+        return 1
+
+    print(f"OK: {path} is well-formed — {len(seen):,} unique pairs.")
+    print("This says nothing about whether they are correct.")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(__doc__)
+        sys.exit(2)
+    sys.exit(main(sys.argv[1]))
+</file>
+
+<file path="register_a.csv">
+record_id,name,jurisdiction,city,address_line,incorporated,registry_ref
+A000000,Pelika Pigments SARL,FR,Paris,,08/08/1960,A38688445
+A000001,Solwan Granite GmbH,DE,Munchen,,19/09/1954,
+A000002,Shantura Shipping bv,NL,,,,
+A000003,Mahenust  and Sons Infrastructure Private Limited,IN,Jaipur,,21 Jun 1956,
+A000004,Verdant Overseas Glass AG,,Munchen,,1957,
+A000005,Trimurti Exports Pigments SA,BR,CUR,,2014,
+A000006,Zalyer & Co Alloys B.V.,NL,Eindhoven,,,
+A000007,Solyer Agro Incorporated,US,DAL,"7 Commerce House, Dallas",02/08/1985,
+A000008,Ravan Metals Co Ltd,JP,"34 Compound, Osaka",Osaka,,A56720342
+A000009,Eastwood and Sons Paper PLC,GB,Birmingham,,1980-04-04,
+A000010,Draust  Global Alloys Pte Ltd,SG,Singapore,,2 Nov 1973,
+A000011,Falesh Capital Ltda.,BR,,,2 Apr 2009,
+A000012,Dhanesh Pharmaceuticals SA,BR,Sao Paulo,,,
+A000013,Hollow Industries SA,BR,Sao Paulo,,02/24/1972,
+A000014,Halorn Imports Fisheries LLC.,AE,Dubai,"111 Phase II, Dubai",2019-11-22,A46068048
+A000015,JORORN AND SONS PAPER CORPORATION,,Atlanta,,02/03/1955,
+A000016,Varara Brothers Metals Corporation,US,Boston,,2017-09-03,
+A000017,TEJASURA STEEL G.M.B.H.,DE,Hamburg,"234 Industrial Estate, Hamburg",18 Mar 1990,
+A000018,ELMGROVE AND CO BEARINGS A.G.,DE,Frankfurt,,05/08/1964,
+A000019,Zalyer Exports Alloys PLC,GB,Bristol,,,
+A000020,Coryer National Industries SA,BR,RIO,"238 Industrial Estate, Rio de Janeiro",1976-06-06,
+A000021,Pelwan Exports Cheicals Private Limited,,,,1954,A74584349
+A000022,Yorura Imports Fasteners Ltda,BR,Rio de Janeiro,"76 Tower, Rio de Janeiro",28/01/1960,A88699181
+A000023,Ulmavi Group Solutions SA,FR,Paris,"236 Industrial Estate, Paris",,
+A000024,Pelzon Overseas Textiles Ltda,BR,Curitiba,,10/14/1962,A93176126
+A000025,Vikravi Overseas Cables KK,JP,Osaka,,,
+A000026,Girdle Brothers Castings Limited,GB,Leeds,,1982,
+A000027,Varorn and Sons Fisheries PLC,,Leeds,"280 Tower, Leeds",2006-01-28,
+A000028,Ulmell Brothers Steel Pte Ltd,SG,Singapore,,,
+A000029,Purlin Brothers Cement N.V.,NL,Amsterdam,,1957,A37324731
+A000030,Lorind National Solutions Co Ltd,JP,,,1966,
+A000031,Ignis Polymers SARL,FR,Toulouse,,17 Apr 1975,A63625609
+A000032,Dunlin Timber Private Ltd,IN,,"282 Industrial Estate, Surat",1996,
+A000033,Loresh Brothers Paper Pte Limited,SG,Singapore,"217 Tower, Singapore",11 Dec 1955,
+A000034,Wenesh United Polymers Pte Ltd,SG,Singapore,"345 Works, Singapore",,
+A000035,Haluna Exports Marine SARL,,Lyon,"316 Tower, Lyon",23/12/1991,
+A000036,Shantyer  Global Ceramics Pte Limited,SG,Singapore,"335 Business Park, Singapore",08/01/1963,
+A000037,Jagdish Finance SA,,Lyon,"161 Chambers, Lyon",1973,A16747747
+A000038,zalesh  motors inc,,,"286 Industrial Estate, Dallas",,
+A000039,Lorika Global Castings N.V.,NL,Rotterdam,"163 Export Promotion Zone, Rotterdam",,
+A000040,Westbrook  International Enterprises L.L.C.,AE,Dubai,,2002-07-19,
+A000041,Wenzon Overseas Paper Ltda,,Rio de Janeiro,"160 Compound, Rio de Janeiro",,
+A000042,Ithara Intl. Timber PTE LTD,SG,,,,
+A000043,Varind Imports Solutions SARL,FR,Marseille,"324 Phase II, Marseille",1986,
+A000044,Umesh Capital Private Limited,,Surat,,04/25/1992,
+A000045,Yoravi International Pharma L.L.C.,SG,Singapore,"38 Tower, Singapore",1969,
+A000046,ERIARA & CO INDUSTRIES FZE,AE,ABU,"158 Industrial Estate, Abu Dhabi",21 Oct 1977,
+A000047,LORORN CABLES PTE LTD,SG,Singapore,"156 Compound, Singapore",22 Feb 1978,A93837106
+A000048,Belard & Sons Holdings Corp,US,Phoenix,"206 Phase II, Phoenix",1975-11-05,
+A000049,Erizon Global Minerals plc,GB,Birmingham,,,
+</file>
+
+<file path="register_b.csv">
+record_id,name,jurisdiction,city,address_line,incorporated,registry_ref
+B000000,TEJASIKA BROS. TEXTILES INC,US,,,07/05/2016,B65319832
+B000001,Shantuna Overseas Seeds KK,JP,Tokyo,"241 Industrial Estate, Tokyo",4 Nov 1959,
+B000002,"Ravavi & Sons Steel Co, Ltd",,,"391 Trade Centre, Tokyo",,
+B000003,NIMBUS FOODS N.V.,NL,Rotterdam,"155 Commerce House, Rotterdam",14/02/2016,B15653568
+B000004,Ulmesh Power Pte Ltd,SG,Singapore,,2 Sep 2015,
+B000005,Brackish & Sons Textiles Pte Ltd,SG,Singapore,,2012,
+B000006,Norura Gropu Solutions AG,DE,,,01/11/1957,B56428003
+B000007,Noresh Foods Pte. Ltd.,SG,SIN,,1974-09-24,
+B000008,QUINZON UNITED GRANITE LLC,AE,Sharjah,,,B66434434
+B000009,Varind Global Forgings gmbh,DE,Hamburg,,2022,
+B000010,Praszon Global Alloys L.L.C.,AE,"243 Industrial Estate, Dubai",Dubai,11/06/2006,B32958930
+B000011,Weneen & Co Forgings L.L.C.,AE,Sharjah,"348 Tower, Sharjah",10/18/2011,B34903991
+B000012,Kritiwan Exports Pigments LLC.,AE,Abu Dhabi,,12 Dec 1986,
+B000013,Torwan  Chemicals Inc.,US,Atlanta,,,
+B000014,DEVARAJ FISHERIES SARL,FR,Marseille,,2001,B89910440
+B000015,Solstice Enterprises Ltda.,BR,,,,
+B000016,Norika Exports Castings Private Limited,IN,Pune,"42 Commerce House, Pune",15 Dec 1995,
+B000017,Eriuna National Chemicals Private Limited,IN,,,,B14850750
+B000018,Wenyx Exports Pigments LLC,US,Seattle,"50 Industrial Estate, Seattle",12/25/2011,
+B000019,ORVESH OVERSEAS SHIPPING B.V.,NL,Rotterdam,,,
+B000020,BHARITH MARINE SA,BR,Sao Paulo,,,
+B000021,Vanguard  & Co Shipping SA,BR,,,03/16/2024,
+B000022,mortise rubber sa,BR,BEL,,26/05/2007,
+B000023,Mistral Bearings Co Ltd,JP,Fukuoka,,04/09/1981,
+B000024,Yoryx Brothers Solutions Pte. Ltd.,SG,Singapore,"298 Tower, Singapore",,
+B000025,HIRAWAN GROUP FOODS LIMITED,GB,,"221 Commerce House, Edinburgh",,B94605510
+B000026,Ravard National Packaging PLC,GB,Bristol,"225 Business Park, Bristol",28 Mar 1962,
+B000027,Prakash National Cement Aktiengesellschaft,DE,Stuttgart,"339 Export Promotion Zone, Stuttgart",20 Aug 2011,B91362868
+B000028,Lakshmi United Textiles Co Ltd,JP,Osaka,"174 Industrial Estate, Osaka",,
+B000029,WENESH NATIONAL MARINE N.V.,NL,,"377 Works, Amsterdam",03/02/1971,B33187860
+B000030,GIRDLE BROTHERS BEARINGS N.V.,NL,Rotterdam,"374 Business Park, Rotterdam",,
+B000031,YORYER UNITED SEEDS KABUSHIKI KAISHA,JP,Fukuoka,,05/10/1995,
+B000032,Arard Exports Systems Sarl,FR,,,04/17/2005,B66733928
+B000033,Delphi Imports Seeds SARL,FR,,,10 Feb 2018,
+B000034,ORVUNA INTL. CABLES KK,,Fukuoka,"393 Compound, Fukuoka",06/08/1986,B72669233
+B000035,WENZON AND SONS FINANCE GMBH,DE,,,,B41954932
+B000036,Norura Global Electronics NV,NL,Eindhoven,,14 Dec 1995,
+B000037,Maplecroft Overseas Fihseries FZE,AE,Dubai,"391 Business Park, Dubai",10/13/1955,
+B000038,Bharavi Forgings PLC,GB,London,,1990,
+B000039,TORORN & SONS TRADING LTD.,IN,Indore,,09/05/2023,
+B000040,WENYER AND CO TRADING FZE,AE,Dubai,,07/03/1994,B60528241
+B000041,Lakeside Brothers Foods FZE,AE,Sharjah,,1981,B56153624
+B000042,Vanguard Global Finance Inc,US,Phoenix,"384 Trade Centre, Phoenix",,
+B000043,erizon and sons fisheries limited,GB,Leeds,"148 Compound, Leeds",2007-08-03,
+B000044,Summit Export sAgro Pte Ltd,SG,,,,B48537003
+B000045,Tejasith  Minearls Ltda,BR,Rio de Janeiro,"173 Business Park, Rio de Janeiro",,
+B000046,Ulmuna and Sons Infrastructure KK,JP,Fukuoka,"152 Works, Fukuoka",,
+B000047,Fulcrum Group Logistics SA,BR,Belo Horizonte,"18 Trade Centre, Belo Horizonte",,B31393189
+B000048,Kalorn Group Paper KK,JP,Nagoya,,1996,
+B000049,Pelell  Rubber SA,FR,NAN,,,
+</file>
+
+<file path="sample_key.csv">
+a_record_id,b_record_id
+A000003,B020583
+A000023,B046361
+A000047,B030418
+A000056,
+A000070,B043290
+A000074,
+A000085,B002280
+A000108,B021403
+A000120,B036297
+A000139,B043070
+A000144,B000034
+A000152,B039086
+A000192,B026655
+A000197,B005421
+A000211,
+A000233,
+A000239,
+A000248,B031850
+A000284,B023622
+A000296,B030031
+A000406,B025130
+A000452,
+A000467,
+A000475,B027455
+A000482,B049114
+A000490,B002113
+A000542,B043430
+A000586,
+A000597,B005133
+A000599,B002211
+A000617,B020728
+A000653,
+A000664,B040150
+A000665,
+A000690,
+A000694,
+A000702,B040260
+A000713,B026684
+A000716,B034855
+A000747,
+A000754,B019751
+A000758,
+A000787,
+A000811,B048317
+A000825,B048240
+A000831,
+A000837,B026066
+A000860,B042045
+A000903,B007896
+A000903,B035689
+</file>
+
+</files>

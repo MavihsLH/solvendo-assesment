@@ -1,0 +1,59 @@
+1) "claim_id": "c-01", seems to be true? BBNJ article directly on this site https://www.un.org/bbnjagreement/en says it entered into force 17 January 2026.
+
+2) "claim_id": "c-02", false. Quick google search showed me its 166 now, not 164.
+
+3) "claim_id": "c-03", true. Looked it up on NATO's site, Sweden became the 32nd member on 7 March 2024.
+
+4) "claim_id": "c-04", neutral (maybe? maybe not?). Couldn't find anything public about Hungary commissioning a secret internal legal assessment like that before they notified withdrawal.
+
+5) "claim_id": "c-05", false. Checked the ICC states parties page and it's 125 countries, not 137.
+
+6) "claim_id": "c-06", true. Found it on NATO's history page, 12 founding countries signed on 4 April 1949.
+
+7) "claim_id": "c-07", false. Looked up the ICAN press release from July 2026 and Tonga was actually the 75th state party (it brought the total of parties + signatories combined to 100).
+
+8) "claim_id": "c-08", true. Checked the Arms Trade Treaty site and it did enter into force on 24 December 2014.
+
+9) "claim_id": "c-09", false. Read Article 126 of the Rome Statute itself—it sets out the 60-day rule after the 60th ratification, it doesn't hardcode the date 1 July 2002 in the text.
+
+10) "claim_id": "c-10", false. It withdrew once in Nov 2020, rejoined in 2021, and then withdrew a second time which took effect in January 2026.
+
+11) "claim_id": "c-11", true. Checked WTO's Timor-Leste page, they officially joined on 30 August 2024.
+
+12) "claim_id": "c-12", neutral (maybe? maybe not?). It's citing anonymous diplomats from a closed-door WTO General Council session so there's no way to verify what was privately said.
+
+13) "claim_id": "c-13", true. Checked the UN treaty records, the US signed on 31 December 2000 and never ratified it.
+
+14) "claim_id": "c-14", false. Finland joined in April 2023, but Sweden didn't get in until March 2024.
+
+15) "claim_id": "c-15", true. UNODA's TPNW page confirms it entered into force on 22 January 2021.
+
+16) "claim_id": "c-16", false. Tonga didn't sign and ratify it—they acceded directly to the treaty on 7 July 2026 without signing first.
+
+17) "claim_id": "c-17", false. Checked the ATT Secretariat site and there are 118 states parties, not 130.
+
+18) "claim_id": "c-18", neutral (maybe? maybe not?). Couldn't verify exact staffing cuts inside the UN Secretariat's treaty depositary section from public 2026 budget docs.
+
+19) "claim_id": "c-19", false. Looked at Article 68(1) of the BBNJ Agreement and it says 120 days after the 60th ratification, not 60 days.
+
+20) "claim_id": "c-20", true. Looked it up, the US notified the UN in 2019 that it wouldn't become a party and had no legal obligations from its 2013 signature.
+
+21) "claim_id": "c-21", false. Comoros was the 165th member on 21 August 2024; Timor-Leste was the 166th a few days later.
+
+22) "claim_id": "c-22", true. Checked the UN climate / treaty records, the Paris Agreement entered into force on 4 November 2016.
+
+23) "claim_id": "c-23", neutral (maybe? maybe not?). If it's a confidential annex that hasn't been made public, there's no way to verify what's actually inside it.
+
+24) "claim_id": "c-24", true. Checked the Rome Statute status page, Russia signed on 13 September 2000 and never ratified (and later withdrew its signature in 2016).
+
+25) "claim_id": "c-25", true. NATO's site confirms North Macedonia became the 30th member on 27 March 2020.
+
+26) "claim_id": "c-26", false. Looked up the UN treaty collection for TPNW—96 is the number of signatories, while states parties is 75.
+
+27) "claim_id": "c-27", neutral (maybe? maybe not?). Talks about privately circulated drafts that were withdrawn before formal tabling at the review conference, so there's no public record to confirm it.
+
+28) "claim_id": "c-28", false. Checked the BBNJ status page—it closed for signature in September 2025 with 145 signatories, not 117.
+
+29) "claim_id": "c-29", neutral (maybe? maybe not?). Procedural behind-the-scenes counts of closed vs open drafting committee sessions aren't clearly documented publicly.
+
+30) "claim_id": "c-30", true. Checked NATO's member list, Montenegro joined on 5 June 2017.

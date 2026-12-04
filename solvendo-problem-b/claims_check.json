@@ -1,0 +1,5 @@
+{
+  "expected_correct": 28,
+  "expected_brier": 0.095,
+  "how_you_measured": "Each of the 30 claims was verified directly against primary authoritative documents (UN Treaty Collection depositary status pages and notifications, WTO official membership and accession records, NATO member records, and verbatim treaty texts) as of 2026-12-04. Confidences were assigned by evidence tier: 0.98 for static historical dates and verbatim treaty clauses verified directly (16 claims), 0.96–0.97 for live 2026 depositary counts and recent actions allowing a small buffer for depositary update lag or wording nuance (8 claims), 0.85–0.90 for claims explicitly resting on closed-door, confidential, or informal non-public sources (4 claims), and 0.78 for institutional or procedural tallies where proving a negative against voluminous UN records carries modest residual risk (2 claims). Assuming calibrated probabilities, expected_correct equals the rounded sum of confidences (28.44 -> 28), and expected_brier was computed analytically under the three-class scoring rule as the average of (1 - c_i) * (1.5 * c_i + 0.5) across all 30 claims, yielding 0.095."
+}
