@@ -1,10 +1,10 @@
-This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
 
 <file_summary>
 This section contains a summary of this file.
 
 <purpose>
-This file contains a packed representation of the entire repository's contents.
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
 It is designed to be easily consumable by AI systems for analysis, code review,
 or other automated processes.
 </purpose>
@@ -32,6 +32,7 @@ The content is organized as follows:
 <notes>
 - Some files may have been excluded based on .gitignore rules and Repomix's configuration
 - Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: register_a.csv, register_b.csv, matches.csv, sample_key.csv, model/*.lgb, documentation.pdf, claims.json
 - Files matching patterns in .gitignore are excluded
 - Files matching default ignore patterns are excluded
 - Files are sorted by Git change count (files with more changes are at the bottom)
@@ -40,14 +41,1674 @@ The content is organized as follows:
 </file_summary>
 
 <directory_structure>
+model/
+  meta.json
+src/
+  __init__.py
+  blocking.py
+  features.py
+  modeling.py
+  normalize.py
 check_format.py
-register_a.csv
-register_b.csv
-sample_key.csv
+documentation.html
+eda.py
+predict.py
+requirements.txt
+RESULTS_V2.md
+RESULTS_V3.md
+RESULTS.md
+run.sh
+RUNTIME_COMPARISON.md
+SETUP.md
+train.py
 </directory_structure>
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="model/meta.json">
+{
+  "feature_names_stage1": [
+    "tfidf_char_cos",
+    "tfidf_word_cos",
+    "core_ratio",
+    "core_token_sort",
+    "core_token_set",
+    "core_partial",
+    "core_jw",
+    "core_lev",
+    "nospace_ratio",
+    "first_tok_exact",
+    "first_tok_jw",
+    "first_tok_lev",
+    "idf_jaccard",
+    "non_first_tok_overlap",
+    "non_first_tok_mismatch_cnt",
+    "len_diff",
+    "len_ratio",
+    "token_count_diff",
+    "jur_raw_state",
+    "jur_inf_state",
+    "legal_form_state",
+    "city_state",
+    "city_sim",
+    "street_num_state",
+    "addr_sim",
+    "year_state",
+    "year_abs_diff",
+    "full_date_state",
+    "both_present_field_count",
+    "structured_conflict_count",
+    "log_city_freq",
+    "log_city_year_freq",
+    "log_fulldate_loc_freq",
+    "log_addr_freq",
+    "log_name_freq_a",
+    "log_name_freq_b",
+    "either_name_missing",
+    "is_prefix_truncation",
+    "addr_exact_match"
+  ],
+  "feature_names_stage2": [
+    "tfidf_char_cos",
+    "tfidf_word_cos",
+    "core_ratio",
+    "core_token_sort",
+    "core_token_set",
+    "core_partial",
+    "core_jw",
+    "core_lev",
+    "nospace_ratio",
+    "first_tok_exact",
+    "first_tok_jw",
+    "first_tok_lev",
+    "idf_jaccard",
+    "non_first_tok_overlap",
+    "non_first_tok_mismatch_cnt",
+    "len_diff",
+    "len_ratio",
+    "token_count_diff",
+    "jur_raw_state",
+    "jur_inf_state",
+    "legal_form_state",
+    "city_state",
+    "city_sim",
+    "street_num_state",
+    "addr_sim",
+    "year_state",
+    "year_abs_diff",
+    "full_date_state",
+    "both_present_field_count",
+    "structured_conflict_count",
+    "log_city_freq",
+    "log_city_year_freq",
+    "log_fulldate_loc_freq",
+    "log_addr_freq",
+    "log_name_freq_a",
+    "log_name_freq_b",
+    "either_name_missing",
+    "is_prefix_truncation",
+    "addr_exact_match",
+    "p1",
+    "logit_p1",
+    "p1_a_max",
+    "p1_a_second_max",
+    "p1_a_diff_second",
+    "p1_a_smooth_ratio",
+    "p1_a_share",
+    "logit_a_diff_max",
+    "p1_a_rank",
+    "p1_a_cnt_gt_05",
+    "p1_b_max",
+    "p1_b_second_max",
+    "p1_b_diff_second",
+    "p1_b_smooth_ratio",
+    "p1_b_share",
+    "logit_b_diff_max",
+    "p1_b_rank",
+    "p1_b_cnt_gt_05"
+  ],
+  "threshold": 0.4049999999999999,
+  "cv_metrics": {
+    "blocking_recall": 0.9672528805336568,
+    "stage1": {
+      "tau": 0.27499999999999997,
+      "precision": 0.9842866121935889,
+      "recall": 0.9496664645239539,
+      "f1": 0.9666666666666666
+    },
+    "stage2": {
+      "tau": 0.4049999999999999,
+      "precision": 0.9899117276166457,
+      "recall": 0.9520921770770163,
+      "f1": 0.9706336939721794
+    },
+    "bootstrap_95_ci": {
+      "precision_ci": [
+        0.984871811906243,
+        0.9943715701219512
+      ],
+      "recall_ci": [
+        0.9418465227817746,
+        0.962830200236096
+      ],
+      "f1_ci": [
+        0.9647968083435747,
+        0.9767729996042617
+      ]
+    }
+  },
+  "final_rounds": {
+    "stage1": 127,
+    "stage2": 268
+  }
+}
+</file>
+
+<file path="src/__init__.py">
+"""Solvendo Problem A — Entity Resolution Pipeline."""
+</file>
+
+<file path="src/blocking.py">
+"""Multi-pass high-recall vectorized candidate generation + fast Stage-0 pre-filter."""
+from __future__ import annotations
+
+import math
+import time
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+import numpy as np
+from rapidfuzz.distance import JaroWinkler
+from scipy.sparse import csr_matrix
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+from src.normalize import RegisterData
+
+
+_VOWELS = frozenset("aeiouy")
+
+_COMPAT_LEGAL = {
+    frozenset({"LTD", "PVT_LTD"}),
+    frozenset({"LTD", "PTE_LTD"}),
+    frozenset({"LTD", "CO_LTD"}),
+    frozenset({"LTD", "PLC"}),
+    frozenset({"PVT_LTD", "PTE_LTD"}),
+    frozenset({"CORP", "INC"}),
+    frozenset({"AG", "GMBH"}),
+    frozenset({"BV", "NV"}),
+}
+
+
+def _phonetic_key(tok: str) -> str:
+    """Lightweight consonant skeleton for first-token phonetic blocking."""
+    if not tok:
+        return ""
+    out = [tok[0]]
+    prev = tok[0]
+    for ch in tok[1:]:
+        if ch in _VOWELS or ch == prev:
+            continue
+        out.append(ch)
+        prev = ch
+        if len(out) >= 5:
+            break
+    return "".join(out)
+
+
+def _sparse_pair_dots(
+    X_a: csr_matrix,
+    X_b: csr_matrix,
+    a_idx: np.ndarray,
+    b_idx: np.ndarray,
+    chunk_size: int = 250_000,
+) -> np.ndarray:
+    n = len(a_idx)
+    out = np.empty(n, dtype=np.float32)
+    for s in range(0, n, chunk_size):
+        e = min(s + chunk_size, n)
+        prod = X_a[a_idx[s:e]].multiply(X_b[b_idx[s:e]])
+        out[s:e] = np.asarray(prod.sum(axis=1), dtype=np.float32).ravel()
+    return out
+
+
+@dataclass
+class BlockingResult:
+    a_idx: np.ndarray  # int32, sorted by (a_idx, b_idx)
+    b_idx: np.ndarray  # int32
+    raw_a_idx: np.ndarray  # int32, before Stage-0 (for recall accounting)
+    raw_b_idx: np.ndarray  # int32
+    char_cos: np.ndarray  # float32 (post Stage-0)
+    word_cos: np.ndarray  # float32 (post Stage-0)
+    core_jw: np.ndarray  # float32 (post Stage-0)
+    token_idf: Dict[str, float]
+    city_freq: Dict[str, int]
+    city_year_freq: Dict[Tuple[str, int], int]
+    fulldate_loc_freq: Dict[Tuple[str, int, int, int], int]
+    addr_freq: Dict[Tuple[str, int, str], int]
+    name_freq_a: Dict[str, int]
+    name_freq_b: Dict[str, int]
+    stats: Dict[str, float]
+
+
+def generate_candidates(
+    reg_a: RegisterData,
+    reg_b: RegisterData,
+    topk_tfidf: int = 8,
+    min_char_cos: float = 0.32,
+    batch_size: int = 2500,
+) -> BlockingResult:
+    """Run streamlined multi-pass blocking, vectorized conflict pruning, and Stage-0 gate."""
+    t0 = time.perf_counter()
+
+    all_cores = reg_a.core_name + reg_b.core_name
+    n_total = len(all_cores)
+
+    # Dynamic token IDF & metadata frequency maps across A + B
+    df: Counter[str] = Counter()
+    for toks in reg_a.tokens:
+        if toks:
+            df.update(set(toks))
+    for toks in reg_b.tokens:
+        if toks:
+            df.update(set(toks))
+    token_idf: Dict[str, float] = {
+        tok: math.log((n_total + 1.0) / (cnt + 1.0)) + 1.0
+        for tok, cnt in df.items()
+    }
+
+    city_freq: Counter[str] = Counter()
+    city_year_freq: Counter[Tuple[str, int]] = Counter()
+    fulldate_loc_freq: Counter[Tuple[str, int, int, int]] = Counter()
+    addr_freq: Counter[Tuple[str, int, str]] = Counter()
+    name_freq_a: Counter[str] = Counter(c for c in reg_a.core_name if c)
+    name_freq_b: Counter[str] = Counter(c for c in reg_b.core_name if c)
+
+    for reg in (reg_a, reg_b):
+        for i in range(reg.n):
+            c = reg.city_canon[i]
+            y = reg.inc_year[i]
+            j = reg.jur_inf[i]
+            sn = reg.street_num[i]
+            st = reg.street_type[i]
+            fdk = reg.full_date_keys[i]
+            if c:
+                city_freq[c] += 1
+                if y is not None:
+                    city_year_freq[(c, y)] += 1
+                if sn is not None and st:
+                    addr_freq[(c, sn, st)] += 1
+            if fdk:
+                for (yy, mm, dd) in fdk:
+                    if c:
+                        fulldate_loc_freq[(c, yy, mm, dd)] += 1
+                    if j:
+                        fulldate_loc_freq[(j, yy, mm, dd)] += 1
+
+    # Pass 1: Char (3, 4) TF-IDF top-K
+    char_vec = TfidfVectorizer(
+        analyzer="char_wb",
+        ngram_range=(3, 4),
+        sublinear_tf=True,
+        min_df=2,
+        max_df=0.05,
+        dtype=np.float32,
+    )
+    X_char_all = char_vec.fit_transform(all_cores)
+    X_char_a = X_char_all[: reg_a.n]
+    X_char_b = X_char_all[reg_a.n :]
+    X_char_b_T = X_char_b.T.tocsc()
+
+    word_vec = TfidfVectorizer(
+        analyzer="word",
+        token_pattern=r"(?u)\b\w+\b",
+        sublinear_tf=True,
+        min_df=1,
+        dtype=np.float32,
+    )
+    X_word_all = word_vec.fit_transform(all_cores)
+    X_word_a = X_word_all[: reg_a.n]
+    X_word_b = X_word_all[reg_a.n :]
+
+    p1_a_chunks: List[np.ndarray] = []
+    p1_b_chunks: List[np.ndarray] = []
+
+    for start in range(0, reg_a.n, batch_size):
+        end = min(start + batch_size, reg_a.n)
+        sim = (X_char_a[start:end] @ X_char_b_T).tocsr()
+        indptr = sim.indptr
+        indices = sim.indices
+        data = sim.data
+
+        batch_a: List[np.ndarray] = []
+        batch_b: List[np.ndarray] = []
+        for local_i in range(end - start):
+            row_start = indptr[local_i]
+            row_end = indptr[local_i + 1]
+            if row_start == row_end:
+                continue
+            row_idx = indices[row_start:row_end]
+            row_val = data[row_start:row_end]
+            mask = row_val >= min_char_cos
+            if not np.any(mask):
+                continue
+            cand_idx = row_idx[mask]
+            cand_val = row_val[mask]
+            if len(cand_val) > topk_tfidf:
+                top_pos = np.argpartition(cand_val, -topk_tfidf)[-topk_tfidf:]
+                cand_idx = cand_idx[top_pos]
+            batch_b.append(cand_idx.astype(np.int32, copy=False))
+            batch_a.append(np.full(len(cand_idx), start + local_i, dtype=np.int32))
+
+        if batch_a:
+            p1_a_chunks.append(np.concatenate(batch_a))
+            p1_b_chunks.append(np.concatenate(batch_b))
+
+    t1 = time.perf_counter()
+
+    # Pass 2 & Pass 3: Streamlined inverted indices on B (removed rarest_jur & nospace7)
+    idx_phon_jur: Dict[Tuple[str, str], List[int]] = defaultdict(list)
+    idx_ft4_global: Dict[str, List[int]] = defaultdict(list)
+    idx_jur_date: Dict[Tuple[str, int, int, int], List[int]] = defaultdict(list)
+    idx_city_date: Dict[Tuple[str, int, int, int], List[int]] = defaultdict(list)
+    idx_exact_addr: Dict[Tuple[str, int, str], List[int]] = defaultdict(list)
+    idx_jur_addr: Dict[Tuple[str, int, str], List[int]] = defaultdict(list)
+    idx_city_snum: Dict[Tuple[str, int], List[int]] = defaultdict(list)
+    idx_city_yr: Dict[Tuple[str, int], List[int]] = defaultdict(list)
+    idx_blank_city_yr: Dict[Tuple[str, int], List[int]] = defaultdict(list)
+    idx_blank_jur_yr_lf: Dict[Tuple[str, int, str], List[int]] = defaultdict(list)
+    idx_blank_city_lf: Dict[Tuple[str, str], List[int]] = defaultdict(list)
+
+    for bi in range(reg_b.n):
+        ft = reg_b.first_token[bi]
+        jur = reg_b.jur_inf[bi]
+        yr = reg_b.inc_year[bi]
+        city = reg_b.city_canon[bi]
+        snum = reg_b.street_num[bi]
+        stype = reg_b.street_type[bi]
+        fdk = reg_b.full_date_keys[bi]
+        lf = reg_b.legal_form[bi]
+
+        if len(ft) >= 3:
+            if jur:
+                pk = _phonetic_key(ft)
+                if len(pk) >= 2:
+                    idx_phon_jur[(jur, pk)].append(bi)
+            if len(ft) >= 4:
+                idx_ft4_global[ft[:4]].append(bi)
+
+        if fdk:
+            for yy, mm, dd in fdk:
+                if jur:
+                    idx_jur_date[(jur, yy, mm, dd)].append(bi)
+                if city:
+                    idx_city_date[(city, yy, mm, dd)].append(bi)
+
+        if snum is not None:
+            if city:
+                idx_city_snum[(city, snum)].append(bi)
+                if stype:
+                    idx_exact_addr[(city, snum, stype)].append(bi)
+            elif jur and stype:
+                idx_jur_addr[(jur, snum, stype)].append(bi)
+
+        if city and yr is not None:
+            idx_city_yr[(city, yr)].append(bi)
+            idx_blank_city_yr[(city, yr)].append(bi)
+        if jur and yr is not None and lf != "NONE":
+            idx_blank_jur_yr_lf[(jur, yr, lf)].append(bi)
+        if city and lf != "NONE":
+            idx_blank_city_lf[(city, lf)].append(bi)
+
+    for d_map, lim in (
+        (idx_phon_jur, 35),
+        (idx_ft4_global, 30),
+        (idx_jur_date, 80),
+        (idx_city_date, 80),
+        (idx_exact_addr, 40),
+        (idx_jur_addr, 40),
+        (idx_city_snum, 40),
+        (idx_city_yr, 30),
+        (idx_blank_city_yr, 150),
+        (idx_blank_jur_yr_lf, 150),
+        (idx_blank_city_lf, 150),
+    ):
+        for k in [k for k, v in d_map.items() if len(v) > lim]:
+            del d_map[k]
+
+    blank_b_by_city_yr: Dict[Tuple[str, int], List[int]] = defaultdict(list)
+    blank_b_by_jur_yr: Dict[Tuple[str, int], List[int]] = defaultdict(list)
+    blank_b_by_city: Dict[str, List[int]] = defaultdict(list)
+    for bi in range(reg_b.n):
+        if not reg_b.core_name[bi]:
+            c = reg_b.city_canon[bi]
+            j = reg_b.jur_inf[bi]
+            y = reg_b.inc_year[bi]
+            if c and y is not None:
+                blank_b_by_city_yr[(c, y)].append(bi)
+            if j and y is not None:
+                blank_b_by_jur_yr[(j, y)].append(bi)
+            if c:
+                blank_b_by_city[c].append(bi)
+
+    p23_a: List[int] = []
+    p23_b: List[int] = []
+
+    for ai in range(reg_a.n):
+        matched_b: set[int] = set()
+        ft = reg_a.first_token[ai]
+        jur = reg_a.jur_inf[ai]
+        yr = reg_a.inc_year[ai]
+        city = reg_a.city_canon[ai]
+        snum = reg_a.street_num[ai]
+        stype = reg_a.street_type[ai]
+        fdk = reg_a.full_date_keys[ai]
+        lf = reg_a.legal_form[ai]
+        is_blank = (reg_a.core_name[ai] == "")
+
+        if len(ft) >= 3:
+            if jur:
+                pk = _phonetic_key(ft)
+                if len(pk) >= 2:
+                    b_list = idx_phon_jur.get((jur, pk))
+                    if b_list:
+                        matched_b.update(b_list)
+            if len(ft) >= 4:
+                b_list = idx_ft4_global.get(ft[:4])
+                if b_list:
+                    matched_b.update(b_list)
+
+        if fdk:
+            for yy, mm, dd in fdk:
+                if jur:
+                    b_list = idx_jur_date.get((jur, yy, mm, dd))
+                    if b_list:
+                        matched_b.update(b_list)
+                if city:
+                    b_list = idx_city_date.get((city, yy, mm, dd))
+                    if b_list:
+                        matched_b.update(b_list)
+
+        if snum is not None:
+            if city:
+                b_list = idx_city_snum.get((city, snum))
+                if b_list:
+                    matched_b.update(b_list)
+                if stype:
+                    b_list = idx_exact_addr.get((city, snum, stype))
+                    if b_list:
+                        matched_b.update(b_list)
+            elif jur and stype:
+                b_list = idx_jur_addr.get((jur, snum, stype))
+                if b_list:
+                    matched_b.update(b_list)
+
+        if city and yr is not None:
+            b_list = idx_city_yr.get((city, yr))
+            if b_list:
+                matched_b.update(b_list)
+
+        if is_blank:
+            if city and yr is not None:
+                b_list = idx_blank_city_yr.get((city, yr))
+                if b_list:
+                    matched_b.update(b_list)
+            if jur and yr is not None and lf != "NONE":
+                b_list = idx_blank_jur_yr_lf.get((jur, yr, lf))
+                if b_list:
+                    matched_b.update(b_list)
+            if city and lf != "NONE":
+                b_list = idx_blank_city_lf.get((city, lf))
+                if b_list:
+                    matched_b.update(b_list)
+        else:
+            if city and yr is not None:
+                b_list = blank_b_by_city_yr.get((city, yr))
+                if b_list:
+                    matched_b.update(b_list)
+            if jur and yr is not None:
+                b_list = blank_b_by_jur_yr.get((jur, yr))
+                if b_list:
+                    matched_b.update(b_list)
+            if city:
+                b_list = blank_b_by_city.get(city)
+                if b_list:
+                    matched_b.update(b_list)
+
+        if matched_b:
+            p23_a.extend([ai] * len(matched_b))
+            p23_b.extend(matched_b)
+
+    t2 = time.perf_counter()
+
+    all_a_parts = p1_a_chunks + ([np.array(p23_a, dtype=np.int32)] if p23_a else [])
+    all_b_parts = p1_b_chunks + ([np.array(p23_b, dtype=np.int32)] if p23_b else [])
+
+    if not all_a_parts:
+        empty_i = np.empty(0, dtype=np.int32)
+        empty_f = np.empty(0, dtype=np.float32)
+        return BlockingResult(
+            a_idx=empty_i,
+            b_idx=empty_i,
+            raw_a_idx=empty_i,
+            raw_b_idx=empty_i,
+            char_cos=empty_f,
+            word_cos=empty_f,
+            core_jw=empty_f,
+            token_idf=token_idf,
+            city_freq=dict(city_freq),
+            city_year_freq=dict(city_year_freq),
+            fulldate_loc_freq=dict(fulldate_loc_freq),
+            addr_freq=dict(addr_freq),
+            name_freq_a=dict(name_freq_a),
+            name_freq_b=dict(name_freq_b),
+            stats={"blocking_time_s": time.perf_counter() - t0, "stage0_time_s": 0.0, "n_raw": 0, "n_stage0": 0},
+        )
+
+    cat_a = np.concatenate(all_a_parts).astype(np.int64)
+    cat_b = np.concatenate(all_b_parts).astype(np.int64)
+    uniq = np.unique((cat_a << 32) | cat_b)
+    raw_a_idx = (uniq >> 32).astype(np.int32)
+    raw_b_idx = (uniq & 0xFFFFFFFF).astype(np.int32)
+
+    char_cos_raw = _sparse_pair_dots(X_char_a, X_char_b, raw_a_idx, raw_b_idx)
+
+    # Vectorized conflict pre-filter
+    jur_vocab: Dict[str, int] = {"": 0}
+    def _j_id(j: str) -> int:
+        if j not in jur_vocab:
+            jur_vocab[j] = len(jur_vocab)
+        return jur_vocab[j]
+
+    jraw_a_arr = np.array([_j_id(j) for j in reg_a.jur_raw], dtype=np.int16)
+    jraw_b_arr = np.array([_j_id(j) for j in reg_b.jur_raw], dtype=np.int16)
+    yr_a_arr = np.array([-1 if y is None else y for y in reg_a.inc_year], dtype=np.int32)
+    yr_b_arr = np.array([-1 if y is None else y for y in reg_b.inc_year], dtype=np.int32)
+
+    ja = jraw_a_arr[raw_a_idx]
+    jb = jraw_b_arr[raw_b_idx]
+    ya = yr_a_arr[raw_a_idx]
+    yb = yr_b_arr[raw_b_idx]
+
+    conflict_mask = ((ja > 0) & (jb > 0) & (ja != jb) & (char_cos_raw < 0.65)) | (
+        (ya >= 0) & (yb >= 0) & (np.abs(ya - yb) > 2) & (char_cos_raw < 0.70)
+    )
+    keep_raw = ~conflict_mask
+    raw_a_idx = raw_a_idx[keep_raw]
+    raw_b_idx = raw_b_idx[keep_raw]
+    char_cos_raw = char_cos_raw[keep_raw]
+
+    t3 = time.perf_counter()
+
+    # Stage-0 cheap pre-filter before heavy features
+    n_raw = len(raw_a_idx)
+    core_jw_raw = np.zeros(n_raw, dtype=np.float32)
+    s0_keep = np.zeros(n_raw, dtype=bool)
+
+    _jw = JaroWinkler.normalized_similarity
+    core_a_l = reg_a.core_name
+    core_b_l = reg_b.core_name
+    cc_a_l = reg_a.city_canon
+    cc_b_l = reg_b.city_canon
+    yr_a_l = reg_a.inc_year
+    yr_b_l = reg_b.inc_year
+    md_a_l = reg_a.inc_md
+    md_b_l = reg_b.inc_md
+    sn_a_l = reg_a.street_num
+    sn_b_l = reg_b.street_num
+    st_a_l = reg_a.street_type
+    st_b_l = reg_b.street_type
+    lf_a_l = reg_a.legal_form
+    lf_b_l = reg_b.legal_form
+
+    ra_list = raw_a_idx.tolist()
+    rb_list = raw_b_idx.tolist()
+    cc_list = char_cos_raw.tolist()
+
+    for i in range(n_raw):
+        ai = ra_list[i]
+        bi = rb_list[i]
+        ca = core_a_l[ai]
+        cb = core_b_l[bi]
+
+        if not ca or not cb:
+            s0_keep[i] = True
+            continue
+
+        if ca == cb:
+            core_jw_raw[i] = 1.0
+            s0_keep[i] = True
+            continue
+
+        jw = _jw(ca, cb)
+        core_jw_raw[i] = jw
+        if jw >= 0.72 or cc_list[i] >= 0.32:
+            s0_keep[i] = True
+            continue
+
+        # Check cheap structured rebrand signals
+        ya_v = yr_a_l[ai]
+        yb_v = yr_b_l[bi]
+        same_yr = (ya_v is not None and ya_v == yb_v)
+        if same_yr and (md_a_l[ai] & md_b_l[bi]):
+            s0_keep[i] = True
+            continue
+
+        cca = cc_a_l[ai]
+        ccb = cc_b_l[bi]
+        same_city = (bool(cca) and cca == ccb)
+        if same_city:
+            sna = sn_a_l[ai]
+            snb = sn_b_l[bi]
+            if sna is not None and sna == snb:
+                s0_keep[i] = True
+                continue
+            if same_yr:
+                lfa = lf_a_l[ai]
+                lfb = lf_b_l[bi]
+                if lfa == "NONE" or lfb == "NONE" or lfa == lfb or frozenset({lfa, lfb}) in _COMPAT_LEGAL:
+                    s0_keep[i] = True
+                    continue
+
+    a_idx = raw_a_idx[s0_keep]
+    b_idx = raw_b_idx[s0_keep]
+    char_cos = char_cos_raw[s0_keep]
+    core_jw = core_jw_raw[s0_keep]
+    word_cos = _sparse_pair_dots(X_word_a, X_word_b, a_idx, b_idx)
+
+    t4 = time.perf_counter()
+
+    stats = {
+        "pass1_time_s": t1 - t0,
+        "pass23_time_s": t2 - t1,
+        "dedup_filter_time_s": t3 - t2,
+        "blocking_time_s": t3 - t0,
+        "stage0_time_s": t4 - t3,
+        "n_raw": int(n_raw),
+        "n_stage0": int(len(a_idx)),
+        "avg_raw_per_a": float(n_raw) / max(reg_a.n, 1),
+        "avg_stage0_per_a": float(len(a_idx)) / max(reg_a.n, 1),
+    }
+    return BlockingResult(
+        a_idx=a_idx,
+        b_idx=b_idx,
+        raw_a_idx=raw_a_idx,
+        raw_b_idx=raw_b_idx,
+        char_cos=char_cos,
+        word_cos=word_cos,
+        core_jw=core_jw,
+        token_idf=token_idf,
+        city_freq=dict(city_freq),
+        city_year_freq=dict(city_year_freq),
+        fulldate_loc_freq=dict(fulldate_loc_freq),
+        addr_freq=dict(addr_freq),
+        name_freq_a=dict(name_freq_a),
+        name_freq_b=dict(name_freq_b),
+        stats=stats,
+    )
+</file>
+
+<file path="src/features.py">
+"""Streamlined C-backed pairwise + metadata specificity feature extraction."""
+from __future__ import annotations
+
+import math
+from typing import List
+
+import numpy as np
+from rapidfuzz import fuzz
+from rapidfuzz.distance import JaroWinkler, Levenshtein
+
+from src.blocking import BlockingResult
+from src.normalize import RegisterData
+
+
+FEATURE_NAMES: List[str] = [
+    "tfidf_char_cos",
+    "tfidf_word_cos",
+    "core_ratio",
+    "core_token_sort",
+    "core_token_set",
+    "core_partial",
+    "core_jw",
+    "core_lev",
+    "nospace_ratio",
+    "first_tok_exact",
+    "first_tok_jw",
+    "first_tok_lev",
+    "idf_jaccard",
+    "non_first_tok_overlap",
+    "non_first_tok_mismatch_cnt",
+    "len_diff",
+    "len_ratio",
+    "token_count_diff",
+    "jur_raw_state",
+    "jur_inf_state",
+    "legal_form_state",
+    "city_state",
+    "city_sim",
+    "street_num_state",
+    "addr_sim",
+    "year_state",
+    "year_abs_diff",
+    "full_date_state",
+    "both_present_field_count",
+    "structured_conflict_count",
+    "log_city_freq",
+    "log_city_year_freq",
+    "log_fulldate_loc_freq",
+    "log_addr_freq",
+    "log_name_freq_a",
+    "log_name_freq_b",
+    "either_name_missing",
+    "is_prefix_truncation",
+    "addr_exact_match",
+]
+
+_COMPAT_LEGAL = {
+    frozenset({"LTD", "PVT_LTD"}),
+    frozenset({"LTD", "PTE_LTD"}),
+    frozenset({"LTD", "CO_LTD"}),
+    frozenset({"LTD", "PLC"}),
+    frozenset({"PVT_LTD", "PTE_LTD"}),
+    frozenset({"CORP", "INC"}),
+    frozenset({"AG", "GMBH"}),
+    frozenset({"BV", "NV"}),
+}
+
+
+def extract_pairwise_features(
+    reg_a: RegisterData,
+    reg_b: RegisterData,
+    blk: BlockingResult,
+) -> np.ndarray:
+    """Compute C-contiguous float32 feature matrix (N, len(FEATURE_NAMES)) for Stage-0 survivors."""
+    a_idx = blk.a_idx
+    b_idx = blk.b_idx
+    n = len(a_idx)
+    X = np.zeros((n, len(FEATURE_NAMES)), dtype=np.float32)
+    if n == 0:
+        return X
+
+    # Precomputed in BlockingResult
+    X[:, 0] = blk.char_cos
+    X[:, 1] = blk.word_cos
+    X[:, 6] = blk.core_jw
+
+    _idf_get = blk.token_idf.get
+    tok_sets_a = [set(t) for t in reg_a.tokens]
+    tok_sets_b = [set(t) for t in reg_b.tokens]
+    log_nf_a = [math.log1p(blk.name_freq_a.get(c, 0)) if c else 0.0 for c in reg_a.core_name]
+    log_nf_b = [math.log1p(blk.name_freq_b.get(c, 0)) if c else 0.0 for c in reg_b.core_name]
+
+    city_freq_get = blk.city_freq.get
+    cy_freq_get = blk.city_year_freq.get
+    fd_freq_get = blk.fulldate_loc_freq.get
+    addr_freq_get = blk.addr_freq.get
+
+    _ratio = fuzz.ratio
+    _tsort = fuzz.token_sort_ratio
+    _tset = fuzz.token_set_ratio
+    _partial = fuzz.partial_ratio
+    _jw = JaroWinkler.normalized_similarity
+    _lev = Levenshtein.normalized_similarity
+
+    core_a_l = reg_a.core_name
+    core_b_l = reg_b.core_name
+    ns_a_l = reg_a.core_nospace
+    ns_b_l = reg_b.core_nospace
+    toks_a_l = reg_a.tokens
+    toks_b_l = reg_b.tokens
+    ft_a_l = reg_a.first_token
+    ft_b_l = reg_b.first_token
+    lf_a_l = reg_a.legal_form
+    lf_b_l = reg_b.legal_form
+    jraw_a_l = reg_a.jur_raw
+    jraw_b_l = reg_b.jur_raw
+    jinf_a_l = reg_a.jur_inf
+    jinf_b_l = reg_b.jur_inf
+    cn_a_l = reg_a.city_norm
+    cn_b_l = reg_b.city_norm
+    cc_a_l = reg_a.city_canon
+    cc_b_l = reg_b.city_canon
+    cab_a_l = reg_a.city_is_abbrev
+    cab_b_l = reg_b.city_is_abbrev
+    snum_a_l = reg_a.street_num
+    snum_b_l = reg_b.street_num
+    stype_a_l = reg_a.street_type
+    stype_b_l = reg_b.street_type
+    addr_a_l = reg_a.addr_clean
+    addr_b_l = reg_b.addr_clean
+    yr_a_l = reg_a.inc_year
+    yr_b_l = reg_b.inc_year
+    md_a_l = reg_a.inc_md
+    md_b_l = reg_b.inc_md
+
+    a_list = a_idx.tolist()
+    b_list = b_idx.tolist()
+    c0_list = blk.char_cos.tolist()
+    c6_list = blk.core_jw.tolist()
+
+    c2, c3, c4, c5 = X[:, 2], X[:, 3], X[:, 4], X[:, 5]
+    c7, c8, c9, c10, c11 = X[:, 7], X[:, 8], X[:, 9], X[:, 10], X[:, 11]
+    c12, c13, c14, c15, c16, c17 = X[:, 12], X[:, 13], X[:, 14], X[:, 15], X[:, 16], X[:, 17]
+    (
+        c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29,
+        c30, c31, c32, c33, c34, c35, c36, c37, c38,
+    ) = (X[:, j] for j in range(18, 39))
+
+    _log1p = math.log1p
+
+    for i in range(n):
+        ai = a_list[i]
+        bi = b_list[i]
+
+        c34[i] = log_nf_a[ai]
+        c35[i] = log_nf_b[bi]
+
+        ca = core_a_l[ai]
+        cb = core_b_l[bi]
+        if ca and cb:
+            if ca == cb:
+                c2[i] = 1.0
+                c3[i] = 1.0
+                c4[i] = 1.0
+                c5[i] = 1.0
+                c7[i] = 1.0
+                c8[i] = 1.0
+                c9[i] = 1.0
+                c10[i] = 1.0
+                c11[i] = 1.0
+                c12[i] = 1.0
+                c13[i] = 1.0
+                c16[i] = 1.0
+            else:
+                jw_val = c6_list[i]
+                la = len(ca)
+                lb = len(cb)
+                c15[i] = float(abs(la - lb))
+                c16[i] = float(min(la, lb)) / float(max(la, lb))
+
+                ta = toks_a_l[ai]
+                tb = toks_b_l[bi]
+                c17[i] = float(abs(len(ta) - len(tb)))
+
+                if la >= 6 and lb >= 6:
+                    if la <= lb:
+                        shorter, longer = ca, cb
+                    else:
+                        shorter, longer = cb, ca
+                    if longer.startswith(shorter) or _ratio(longer[: len(shorter)], shorter) >= 92.0:
+                        c37[i] = 1.0
+
+                fta = ft_a_l[ai]
+                ftb = ft_b_l[bi]
+                if fta == ftb:
+                    c9[i] = 1.0
+                    c10[i] = 1.0
+                    c11[i] = 1.0
+                else:
+                    c10[i] = _jw(fta, ftb)
+                    if jw_val >= 0.65:
+                        c11[i] = _lev(fta, ftb)
+
+                if jw_val >= 0.50 or c0_list[i] >= 0.25:
+                    c2[i] = _ratio(ca, cb) * 0.01
+                    c3[i] = _tsort(ca, cb) * 0.01
+                    c4[i] = _tset(ca, cb) * 0.01
+                    c5[i] = _partial(ca, cb) * 0.01
+                    c7[i] = _lev(ca, cb)
+                    c8[i] = _ratio(ns_a_l[ai], ns_b_l[bi]) * 0.01
+
+                    set_a = tok_sets_a[ai]
+                    set_b = tok_sets_b[bi]
+                    common = set_a & set_b
+                    rem_a = set_a - common
+                    rem_b = set_b - common
+                    inter_w = sum(_idf_get(t, 1.0) for t in common)
+                    union_w = inter_w + sum(_idf_get(t, 1.0) for t in rem_a) + sum(_idf_get(t, 1.0) for t in rem_b)
+
+                    if rem_a and rem_b:
+                        used_b = set()
+                        for t1 in rem_a:
+                            best_sim = 0.0
+                            best_t2 = None
+                            for t2 in rem_b:
+                                if t2 in used_b:
+                                    continue
+                                s = _jw(t1, t2)
+                                if s >= 0.82 and s > best_sim:
+                                    best_sim = s
+                                    best_t2 = t2
+                            if best_t2 is not None:
+                                used_b.add(best_t2)
+                                w_avg = 0.5 * (_idf_get(t1, 1.0) + _idf_get(best_t2, 1.0))
+                                inter_w += best_sim * w_avg
+                                union_w -= w_avg
+                    c12[i] = inter_w / union_w if union_w > 0.0 else 0.0
+
+                    nfa = ta[1:]
+                    nfb = tb[1:]
+                    if nfa or nfb:
+                        if not nfa or not nfb:
+                            c13[i] = 0.0
+                            rem_nf = nfa if nfa else nfb
+                            c14[i] = float(sum(1 for t in rem_nf if _idf_get(t, 1.0) >= 3.5))
+                        else:
+                            matched_a = 0
+                            matched_b = set()
+                            mismatch_cnt = 0
+                            for t1 in nfa:
+                                hit = False
+                                for j2, t2 in enumerate(nfb):
+                                    if t1 == t2 or _jw(t1, t2) >= 0.78:
+                                        hit = True
+                                        matched_b.add(j2)
+                                        break
+                                if hit:
+                                    matched_a += 1
+                                elif _idf_get(t1, 1.0) >= 3.5:
+                                    mismatch_cnt += 1
+                            for j2, t2 in enumerate(nfb):
+                                if j2 not in matched_b and _idf_get(t2, 1.0) >= 3.5:
+                                    mismatch_cnt += 1
+                            c13[i] = float(matched_a + len(matched_b)) / float(len(nfa) + len(nfb))
+                            c14[i] = float(mismatch_cnt)
+        else:
+            c36[i] = 1.0  # either_name_missing
+            c15[i] = float(abs(len(ca) - len(cb)))
+
+        # Structured attributes + metadata specificity
+        conflicts = 0
+        both_cnt = 0
+
+        jra, jrb = jraw_a_l[ai], jraw_b_l[bi]
+        if jra and jrb:
+            both_cnt += 1
+            c18[i] = 1.0 if jra == jrb else -1.0
+
+        jia, jib = jinf_a_l[ai], jinf_b_l[bi]
+        if jia and jib:
+            if jia == jib:
+                c19[i] = 1.0
+            else:
+                c19[i] = -1.0
+                conflicts += 1
+
+        lfa, lfb = lf_a_l[ai], lf_b_l[bi]
+        if lfa != "NONE" and lfb != "NONE":
+            if lfa == lfb:
+                c20[i] = 1.0
+            elif frozenset({lfa, lfb}) in _COMPAT_LEGAL:
+                c20[i] = 0.5
+            else:
+                c20[i] = -1.0
+
+        cca, ccb = cc_a_l[ai], cc_b_l[bi]
+        if cca and ccb:
+            both_cnt += 1
+            if cca == ccb:
+                c21[i] = 0.75 if (cab_a_l[ai] or cab_b_l[bi]) else 1.0
+                c30[i] = _log1p(city_freq_get(cca, 0))
+            else:
+                c21[i] = -1.0
+                c30[i] = -1.0
+                conflicts += 1
+            c22[i] = _jw(cn_a_l[ai], cn_b_l[bi])
+        else:
+            c22[i] = -1.0
+            c30[i] = -1.0
+
+        sna, snb = snum_a_l[ai], snum_b_l[bi]
+        sta, stb = stype_a_l[ai], stype_b_l[bi]
+        if sna is not None and snb is not None:
+            if sna == snb:
+                c23[i] = 1.0
+                if cca and cca == ccb and sta and sta == stb:
+                    c38[i] = 1.0
+                    c33[i] = _log1p(addr_freq_get((cca, sna, sta), 0))
+                else:
+                    c33[i] = -1.0
+            else:
+                c23[i] = -1.0
+                c33[i] = -1.0
+                if cca and cca == ccb:
+                    c38[i] = -1.0
+                conflicts += 1
+        else:
+            c33[i] = -1.0
+
+        aa, ab = addr_a_l[ai], addr_b_l[bi]
+        if aa and ab:
+            both_cnt += 1
+            c24[i] = _tsort(aa, ab) * 0.01
+        else:
+            c24[i] = -1.0
+
+        ya, yb = yr_a_l[ai], yr_b_l[bi]
+        if ya is not None and yb is not None:
+            both_cnt += 1
+            if ya == yb:
+                c25[i] = 1.0
+                c26[i] = 0.0
+                if cca and cca == ccb:
+                    c31[i] = _log1p(cy_freq_get((cca, ya), 0))
+                else:
+                    c31[i] = -1.0
+            else:
+                c25[i] = -1.0
+                c26[i] = float(abs(ya - yb))
+                c31[i] = -1.0
+                conflicts += 1
+        else:
+            c26[i] = -1.0
+            c31[i] = -1.0
+
+        mda, mdb = md_a_l[ai], md_b_l[bi]
+        if ya is not None and yb is not None and mda and mdb:
+            inter_md = mda & mdb
+            if ya == yb and inter_md:
+                c27[i] = 1.0
+                min_fd = 1_000_000_000
+                for mm, dd in inter_md:
+                    if cca and cca == ccb:
+                        cnt_c = fd_freq_get((cca, ya, mm, dd), 0)
+                        if cnt_c > 0 and cnt_c < min_fd:
+                            min_fd = cnt_c
+                    if jia and jia == jib:
+                        cnt_j = fd_freq_get((jia, ya, mm, dd), 0)
+                        if cnt_j > 0 and cnt_j < min_fd:
+                            min_fd = cnt_j
+                c32[i] = _log1p(min_fd) if min_fd < 1_000_000_000 else -1.0
+            else:
+                c27[i] = -1.0
+                c32[i] = -1.0
+                conflicts += 1
+        else:
+            c32[i] = -1.0
+
+        c28[i] = float(both_cnt)
+        c29[i] = float(conflicts)
+
+    return np.ascontiguousarray(X, dtype=np.float32)
+</file>
+
+<file path="src/modeling.py">
+"""Two-stage LightGBM modeling with smoothed competition features and monotonicity."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+import lightgbm as lgb
+import numpy as np
+
+from src.features import FEATURE_NAMES
+
+
+COMP_FEATURE_NAMES: List[str] = [
+    "p1",
+    "logit_p1",
+    "p1_a_max",
+    "p1_a_second_max",
+    "p1_a_diff_second",
+    "p1_a_smooth_ratio",
+    "p1_a_share",
+    "logit_a_diff_max",
+    "p1_a_rank",
+    "p1_a_cnt_gt_05",
+    "p1_b_max",
+    "p1_b_second_max",
+    "p1_b_diff_second",
+    "p1_b_smooth_ratio",
+    "p1_b_share",
+    "logit_b_diff_max",
+    "p1_b_rank",
+    "p1_b_cnt_gt_05",
+]
+
+STAGE2_FEATURE_NAMES: List[str] = FEATURE_NAMES + COMP_FEATURE_NAMES
+
+
+def _logit(p: np.ndarray) -> np.ndarray:
+    pc = np.clip(p, 1e-6, 1.0 - 1e-6)
+    return np.log(pc / (1.0 - pc)).astype(np.float32)
+
+
+def _group_stats(p1: np.ndarray, logit_p1: np.ndarray, group_ids: np.ndarray) -> np.ndarray:
+    """Compute 8 smoothed competition features per group in pure NumPy."""
+    n = len(p1)
+    out = np.empty((n, 8), dtype=np.float32)
+    if n == 0:
+        return out
+
+    order = np.lexsort((-p1, group_ids))
+    g_s = group_ids[order]
+    p_s = p1[order]
+    lp_s = logit_p1[order]
+
+    is_new = np.empty(n, dtype=bool)
+    is_new[0] = True
+    is_new[1:] = g_s[1:] != g_s[:-1]
+
+    starts = np.flatnonzero(is_new)
+    ends = np.empty_like(starts)
+    ends[:-1] = starts[1:]
+    ends[-1] = n
+    lengths = ends - starts
+
+    max_vals = p_s[starts]
+    max_logits = lp_s[starts]
+    sec_idx = np.minimum(starts + 1, n - 1)
+    sec_vals = np.where(lengths > 1, p_s[sec_idx], 0.0)
+    sum_vals = np.add.reduceat(p_s.astype(np.float64), starts).astype(np.float32)
+    cnt_gt_05 = np.add.reduceat((p_s > 0.5).astype(np.float32), starts)
+
+    rep_max = np.repeat(max_vals, lengths)
+    rep_lmax = np.repeat(max_logits, lengths)
+    rep_sec = np.repeat(sec_vals, lengths)
+    rep_sum = np.repeat(sum_vals, lengths)
+    rep_starts = np.repeat(starts, lengths)
+    rep_cnt = np.repeat(cnt_gt_05, lengths)
+
+    ranks = (np.arange(n, dtype=np.float32) - rep_starts.astype(np.float32)) + 1.0
+
+    out[order, 0] = rep_max
+    out[order, 1] = rep_sec
+    out[order, 2] = p_s - rep_sec
+    out[order, 3] = p_s / (rep_max + 0.05)
+    out[order, 4] = p_s / (rep_sum + 0.10)
+    out[order, 5] = lp_s - rep_lmax
+    out[order, 6] = ranks
+    out[order, 7] = rep_cnt
+    return out
+
+
+def compute_competition_features(
+    p1: np.ndarray,
+    a_idx: np.ndarray,
+    b_idx: np.ndarray,
+) -> np.ndarray:
+    """Return (N, 18) float32 array of Stage-1 score, logit, and smoothed A/B competition features."""
+    n = len(p1)
+    comp = np.empty((n, 18), dtype=np.float32)
+    if n == 0:
+        return comp
+    lp1 = _logit(p1)
+    comp[:, 0] = p1
+    comp[:, 1] = lp1
+    comp[:, 2:10] = _group_stats(p1, lp1, a_idx)
+    comp[:, 10:18] = _group_stats(p1, lp1, b_idx)
+    return comp
+
+
+def stage1_params() -> Dict:
+    return {
+        "objective": "binary",
+        "metric": "binary_logloss",
+        "boosting_type": "gbdt",
+        "learning_rate": 0.07,
+        "num_leaves": 31,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.5,
+        "reg_lambda": 1.0,
+        "n_jobs": 1,
+        "num_threads": 1,
+        "deterministic": True,
+        "force_row_wise": True,
+        "verbose": -1,
+        "seed": 42,
+    }
+
+
+def stage2_params() -> Dict:
+    # Enforce monotonic +1 on p1 and logit_p1 (first two competition features)
+    n_base = len(FEATURE_NAMES)
+    mono = [0] * n_base + [1, 1] + [0] * (len(COMP_FEATURE_NAMES) - 2)
+    return {
+        "objective": "binary",
+        "metric": "binary_logloss",
+        "boosting_type": "gbdt",
+        "learning_rate": 0.07,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "min_child_samples": 60,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.7,
+        "reg_alpha": 1.0,
+        "reg_lambda": 5.0,
+        "monotone_constraints": mono,
+        "n_jobs": 1,
+        "num_threads": 1,
+        "deterministic": True,
+        "force_row_wise": True,
+        "verbose": -1,
+        "seed": 42,
+    }
+
+
+def load_models(model_dir: Path) -> Tuple[lgb.Booster, lgb.Booster, Dict]:
+    m1 = lgb.Booster(model_file=str(model_dir / "stage1.lgb"))
+    m2 = lgb.Booster(model_file=str(model_dir / "stage2.lgb"))
+    with open(model_dir / "meta.json", encoding="utf-8") as f:
+        meta = json.load(f)
+    return m1, m2, meta
+</file>
+
+<file path="src/normalize.py">
+"""Deterministic field repair, canonicalization, and dynamic city/jurisdiction inference."""
+from __future__ import annotations
+
+import csv
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from typing import Dict, FrozenSet, List, Optional, Tuple
+
+
+SENTINELS = frozenset({"-", "--", "n/a", "na", "null", "none", "unknown", "?"})
+
+ADDR_KEYWORDS = frozenset({
+    "compound", "tower", "estate", "park", "centre", "center", "house",
+    "works", "phase", "chambers", "zone", "road", "street", "avenue", "plaza",
+    "industrial", "business", "trade", "commerce", "complex", "annex", "block",
+    "floor", "suite", "building", "bldg", "rd", "st", "ave", "blvd", "lane",
+    "drive", "way", "court", "square", "sector", "plot", "unit", "export",
+    "promotion", "ii", "iii", "iv",
+})
+
+MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+
+SUFFIX_TO_JUR = {
+    "GMBH": "DE",
+    "AG": "DE",
+    "KK": "JP",
+    "PTE_LTD": "SG",
+    "FZE": "AE",
+    "SARL": "FR",
+    "LTDA": "BR",
+    "BV": "NL",
+    "NV": "NL",
+    "PVT_LTD": "IN",
+}
+
+LEGAL_SUFFIX_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
+    (re.compile(r"(?:\s+|^)(?:pte\s+ltd|pte\s+limited|pteltd)$"), "PTE_LTD"),
+    (re.compile(r"(?:\s+|^)(?:private\s+limited|private\s+ltd|pvt\s+ltd|pvt\s+limited|p\s+ltd|p\s+limited|pvtltd)$"), "PVT_LTD"),
+    (re.compile(r"(?:\s+|^)(?:co\s+ltd|co\s+limited|company\s+limited|coltd)$"), "CO_LTD"),
+    (re.compile(r"(?:\s+|^)(?:kabushiki\s+kaisha|kk)$"), "KK"),
+    (re.compile(r"(?:\s+|^)(?:aktiengesellschaft|ag)$"), "AG"),
+    (re.compile(r"(?:\s+|^)gmbh$"), "GMBH"),
+    (re.compile(r"(?:\s+|^)sarl$"), "SARL"),
+    (re.compile(r"(?:\s+|^)ltda$"), "LTDA"),
+    (re.compile(r"(?:\s+|^)bv$"), "BV"),
+    (re.compile(r"(?:\s+|^)nv$"), "NV"),
+    (re.compile(r"(?:\s+|^)fze$"), "FZE"),
+    (re.compile(r"(?:\s+|^)plc$"), "PLC"),
+    (re.compile(r"(?:\s+|^)llc$"), "LLC"),
+    (re.compile(r"(?:\s+|^)(?:inc|incorporated|incorrporated)$"), "INC"),
+    (re.compile(r"(?:\s+|^)(?:corp|corporation)$"), "CORP"),
+    (re.compile(r"(?:\s+|^)sa$"), "SA"),
+    (re.compile(r"(?:\s+|^)(?:ltd|limited|limietd|lmited)$"), "LTD"),
+]
+
+_RE_YEAR = re.compile(r"^\d{4}$")
+_RE_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+_RE_SLASH = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
+_RE_DMY = re.compile(r"^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$")
+_RE_MDY = re.compile(r"^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$")
+_RE_LEAD_NUM = re.compile(r"^\s*(\d+)\b")
+_RE_ALPHA_WORDS = re.compile(r"[a-z]+")
+_RE_NON_ALNUM_SPACE = re.compile(r"[^a-z0-9\s]")
+_RE_MULTI_SPACE = re.compile(r"\s+")
+
+_WORD_EXPANSIONS = [
+    (re.compile(r"\bbros\b"), "brothers"),
+    (re.compile(r"\bintl\b"), "international"),
+    (re.compile(r"\binds\b"), "industries"),
+    (re.compile(r"\bind\b"), "industries"),
+    (re.compile(r"\bmfg\b"), "manufacturing"),
+    (re.compile(r"\bent\b"), "enterprises"),
+    (re.compile(r"\b(?:engg|eng)\b"), "engineering"),
+    (re.compile(r"\belec\b"), "electronics"),
+    (re.compile(r"\bchem\b"), "chemicals"),
+    (re.compile(r"\b(?:pharma|pharm)\b"), "pharmaceuticals"),
+    (re.compile(r"\btech\b"), "technologies"),
+    (re.compile(r"\binfra\b"), "infrastructure"),
+    (re.compile(r"\bsys\b"), "systems"),
+    (re.compile(r"\blog\b"), "logistics"),
+    (re.compile(r"\bo\s*/\s*s\b"), "overseas"),
+    (re.compile(r"\bo\s+s\b"), "overseas"),
+]
+
+
+def _clean_sentinel(s: str) -> str:
+    s = s.strip()
+    return "" if s.lower() in SENTINELS else s
+
+
+def _strip_accents(s: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", s)
+    return "".join(c for c in nfkd if not unicodedata.combining(c))
+
+
+def _norm_text(s: str) -> str:
+    if not s:
+        return ""
+    s = _strip_accents(s).lower()
+    s = s.replace("&", " and ")
+    s = _RE_NON_ALNUM_SPACE.sub(" ", s)
+    return _RE_MULTI_SPACE.sub(" ", s).strip()
+
+
+def _looks_like_address(val: str) -> bool:
+    if not val:
+        return False
+    if any(c.isdigit() for c in val) or "," in val:
+        return True
+    tokens = set(_RE_ALPHA_WORDS.findall(_strip_accents(val).lower()))
+    return bool(tokens & ADDR_KEYWORDS)
+
+
+def parse_date(s: str) -> Tuple[Optional[int], FrozenSet[Tuple[int, int]]]:
+    s = _clean_sentinel(s)
+    if not s:
+        return None, frozenset()
+    if _RE_YEAR.match(s):
+        return int(s), frozenset()
+    m = _RE_ISO.match(s)
+    if m:
+        return int(m.group(1)), frozenset({(int(m.group(2)), int(m.group(3)))})
+    m = _RE_SLASH.match(s)
+    if m:
+        a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        cands = set()
+        if 1 <= a <= 12 and 1 <= b <= 31:
+            cands.add((a, b))
+        if 1 <= b <= 12 and 1 <= a <= 31:
+            cands.add((b, a))
+        return y, frozenset(cands)
+    m = _RE_DMY.match(s)
+    if m:
+        d, mon_s, y = int(m.group(1)), m.group(2).lower(), int(m.group(3))
+        mon = MONTH_MAP.get(mon_s)
+        if mon is not None:
+            return y, frozenset({(mon, d)})
+    m = _RE_MDY.match(s)
+    if m:
+        mon_s, d, y = m.group(1).lower(), int(m.group(2)), int(m.group(3))
+        mon = MONTH_MAP.get(mon_s)
+        if mon is not None:
+            return y, frozenset({(mon, d)})
+    return None, frozenset()
+
+
+def parse_name(raw_name: str) -> Tuple[str, str, str, str, List[str], str]:
+    """Return (raw_clean, core_name, core_nospace, legal_form, tokens, first_token)."""
+    if not raw_name:
+        return "", "", "", "NONE", [], ""
+    s = _strip_accents(raw_name).lower()
+    s = s.replace("&", " and ")
+    # Keep slash for o/s expansion before stripping punctuation
+    s = re.sub(r"\bo\s*/\s*s\b", " overseas ", s)
+    s_nodot = s.replace(".", "")
+    s_clean = _RE_NON_ALNUM_SPACE.sub(" ", s_nodot)
+    s_clean = _RE_MULTI_SPACE.sub(" ", s_clean).strip()
+
+    legal_form = "NONE"
+    core = s_clean
+    for pat, form in LEGAL_SUFFIX_PATTERNS:
+        m = pat.search(core)
+        if m:
+            legal_form = form
+            core = core[: m.start()].strip()
+            break
+
+    for pat, repl in _WORD_EXPANSIONS:
+        core = pat.sub(repl, core)
+    core = _RE_MULTI_SPACE.sub(" ", core).strip()
+
+    core_nospace = core.replace(" ", "")
+    tokens = core.split() if core else []
+    first_token = tokens[0] if tokens else ""
+    return s_clean, core, core_nospace, legal_form, tokens, first_token
+
+
+@dataclass
+class RegisterData:
+    n: int
+    record_ids: List[str]
+    raw_names: List[str]
+    raw_clean: List[str]
+    core_name: List[str]
+    core_nospace: List[str]
+    legal_form: List[str]
+    tokens: List[List[str]]
+    first_token: List[str]
+    jur_raw: List[str]
+    jur_inf: List[str]
+    city_norm: List[str]
+    city_canon: List[str]
+    city_is_abbrev: List[bool]
+    addr_clean: List[str]
+    street_num: List[Optional[int]]
+    street_type: List[str]
+    inc_year: List[Optional[int]]
+    inc_md: List[FrozenSet[Tuple[int, int]]]
+    full_date_keys: List[List[Tuple[int, int, int]]]
+    raw_rows: Optional[List[Dict[str, str]]] = None
+
+
+def _load_raw_csv(path: str) -> List[Dict[str, str]]:
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _repair_row_fields(row: Dict[str, str]) -> Tuple[str, str, str, str, str, str]:
+    rid = _clean_sentinel(row["record_id"])
+    name = _clean_sentinel(row["name"])
+    jur = _clean_sentinel(row["jurisdiction"]).upper()
+    city = _clean_sentinel(row["city"])
+    addr = _clean_sentinel(row["address_line"])
+    inc = _clean_sentinel(row["incorporated"])
+
+    # Repair swapped city / address_line (including one-sided swaps where address_line is empty)
+    city_is_addr = _looks_like_address(city)
+    addr_is_addr = _looks_like_address(addr)
+    if city_is_addr and (not addr or not addr_is_addr):
+        city, addr = addr, city
+
+    # Extract trailing comma-delimited token from address_line if city is empty
+    if not city and "," in addr:
+        tail = addr.rsplit(",", 1)[1].strip()
+        if tail and not _looks_like_address(tail):
+            city = tail
+
+    return rid, name, jur, city, addr, inc
+
+
+def load_and_normalize_pair(
+    path_a: str, path_b: str, keep_raw: bool = False
+) -> Tuple[RegisterData, RegisterData]:
+    """Load both CSVs, repair fields, and infer dynamic city & jurisdiction maps."""
+    raw_a = _load_raw_csv(path_a)
+    raw_b = _load_raw_csv(path_b)
+
+    rep_a = [_repair_row_fields(r) for r in raw_a]
+    rep_b = [_repair_row_fields(r) for r in raw_b]
+
+    full_cities_by_jur: Dict[str, Counter[str]] = defaultdict(Counter)
+    full_cities_global: Counter[str] = Counter()
+    city_to_jur_counts: Dict[str, Counter[str]] = defaultdict(Counter)
+
+    for rid, name, jur, city, addr, inc in rep_a + rep_b:
+        if not city:
+            continue
+        is_code = (2 <= len(city) <= 4 and city.isupper() and city.isalpha())
+        cn = _norm_text(city)
+        if not cn:
+            continue
+        if not is_code and len(cn) > 4:
+            full_cities_global[cn] += 1
+            if jur:
+                full_cities_by_jur[jur][cn] += 1
+                city_to_jur_counts[cn][jur] += 1
+
+    abbrev_jur_map: Dict[Tuple[str, str], str] = {}
+    for jur, city_cnts in full_cities_by_jur.items():
+        prefix_cands: Dict[str, List[Tuple[str, int]]] = defaultdict(list)
+        for full_c, cnt in city_cnts.items():
+            if len(full_c) >= 3:
+                prefix_cands[full_c[:3]].append((full_c, cnt))
+            if len(full_c) >= 4:
+                prefix_cands[full_c[:4]].append((full_c, cnt))
+        for code, cands in prefix_cands.items():
+            cands.sort(key=lambda x: -x[1])
+            if len(cands) == 1 or cands[0][1] > 3 * cands[1][1]:
+                abbrev_jur_map[(jur, code)] = cands[0][0]
+
+    abbrev_global_map: Dict[str, str] = {}
+    prefix_global: Dict[str, List[Tuple[str, int]]] = defaultdict(list)
+    for full_c, cnt in full_cities_global.items():
+        if len(full_c) >= 3:
+            prefix_global[full_c[:3]].append((full_c, cnt))
+    for code, cands in prefix_global.items():
+        cands.sort(key=lambda x: -x[1])
+        if len(cands) == 1 or cands[0][1] > 5 * cands[1][1]:
+            abbrev_global_map[code] = cands[0][0]
+
+    city_to_jur: Dict[str, str] = {}
+    for cn, j_cnts in city_to_jur_counts.items():
+        total = sum(j_cnts.values())
+        top_jur, top_cnt = j_cnts.most_common(1)[0]
+        if total >= 2 and top_cnt / total >= 0.90:
+            city_to_jur[cn] = top_jur
+
+    def build_register(rep_rows, raw_rows) -> RegisterData:
+        n = len(rep_rows)
+        record_ids: List[str] = []
+        raw_names: List[str] = []
+        raw_clean: List[str] = []
+        core_name: List[str] = []
+        core_nospace: List[str] = []
+        legal_form: List[str] = []
+        tokens: List[List[str]] = []
+        first_token: List[str] = []
+        jur_raw: List[str] = []
+        jur_inf: List[str] = []
+        city_norm: List[str] = []
+        city_canon: List[str] = []
+        city_is_abbrev: List[bool] = []
+        addr_clean: List[str] = []
+        street_num: List[Optional[int]] = []
+        street_type: List[str] = []
+        inc_year: List[Optional[int]] = []
+        inc_md: List[FrozenSet[Tuple[int, int]]] = []
+        full_date_keys: List[List[Tuple[int, int, int]]] = []
+
+        for rid, name, jur, city, addr, inc in rep_rows:
+            record_ids.append(rid)
+            raw_names.append(name)
+            rc, cn, cns, lf, toks, ft = parse_name(name)
+            raw_clean.append(rc)
+            core_name.append(cn)
+            core_nospace.append(cns)
+            legal_form.append(lf)
+            tokens.append(toks)
+            first_token.append(ft)
+
+            is_code = (2 <= len(city) <= 4 and city.isupper() and city.isalpha())
+            cn_city = _norm_text(city)
+            city_norm.append(cn_city)
+
+            resolved = cn_city
+            was_abbrev = False
+            if is_code and cn_city:
+                if jur and (jur, cn_city) in abbrev_jur_map:
+                    resolved = abbrev_jur_map[(jur, cn_city)]
+                    was_abbrev = True
+                elif cn_city in abbrev_global_map:
+                    resolved = abbrev_global_map[cn_city]
+                    was_abbrev = True
+            city_canon.append(resolved)
+            city_is_abbrev.append(was_abbrev)
+
+            jur_raw.append(jur)
+            if jur:
+                j_inf = jur
+            elif resolved and resolved in city_to_jur:
+                j_inf = city_to_jur[resolved]
+            elif lf in SUFFIX_TO_JUR:
+                j_inf = SUFFIX_TO_JUR[lf]
+            else:
+                j_inf = ""
+            jur_inf.append(j_inf)
+
+            # Address & street_type
+            if addr:
+                head_part = addr.split(",", 1)[0]
+                m_num = _RE_LEAD_NUM.match(head_part)
+                if m_num:
+                    snum = int(m_num.group(1))
+                    stype = _norm_text(head_part[m_num.end():])
+                else:
+                    snum = None
+                    stype = _norm_text(head_part)
+                ac = _norm_text(addr)
+            else:
+                snum = None
+                stype = ""
+                ac = ""
+            street_num.append(snum)
+            street_type.append(stype)
+            addr_clean.append(ac)
+
+            y, md = parse_date(inc)
+            inc_year.append(y)
+            inc_md.append(md)
+            if y is not None and md:
+                full_date_keys.append([(y, m, d) for m, d in md])
+            else:
+                full_date_keys.append([])
+
+        return RegisterData(
+            n=n,
+            record_ids=record_ids,
+            raw_names=raw_names,
+            raw_clean=raw_clean,
+            core_name=core_name,
+            core_nospace=core_nospace,
+            legal_form=legal_form,
+            tokens=tokens,
+            first_token=first_token,
+            jur_raw=jur_raw,
+            jur_inf=jur_inf,
+            city_norm=city_norm,
+            city_canon=city_canon,
+            city_is_abbrev=city_is_abbrev,
+            addr_clean=addr_clean,
+            street_num=street_num,
+            street_type=street_type,
+            inc_year=inc_year,
+            inc_md=inc_md,
+            full_date_keys=full_date_keys,
+            raw_rows=raw_rows if keep_raw else None,
+        )
+
+    return build_register(rep_a, raw_a), build_register(rep_b, raw_b)
+</file>
 
 <file path="check_format.py">
 #!/usr/bin/env python3
@@ -125,166 +1786,1900 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1]))
 </file>
 
-<file path="register_a.csv">
-record_id,name,jurisdiction,city,address_line,incorporated,registry_ref
-A000000,Pelika Pigments SARL,FR,Paris,,08/08/1960,A38688445
-A000001,Solwan Granite GmbH,DE,Munchen,,19/09/1954,
-A000002,Shantura Shipping bv,NL,,,,
-A000003,Mahenust  and Sons Infrastructure Private Limited,IN,Jaipur,,21 Jun 1956,
-A000004,Verdant Overseas Glass AG,,Munchen,,1957,
-A000005,Trimurti Exports Pigments SA,BR,CUR,,2014,
-A000006,Zalyer & Co Alloys B.V.,NL,Eindhoven,,,
-A000007,Solyer Agro Incorporated,US,DAL,"7 Commerce House, Dallas",02/08/1985,
-A000008,Ravan Metals Co Ltd,JP,"34 Compound, Osaka",Osaka,,A56720342
-A000009,Eastwood and Sons Paper PLC,GB,Birmingham,,1980-04-04,
-A000010,Draust  Global Alloys Pte Ltd,SG,Singapore,,2 Nov 1973,
-A000011,Falesh Capital Ltda.,BR,,,2 Apr 2009,
-A000012,Dhanesh Pharmaceuticals SA,BR,Sao Paulo,,,
-A000013,Hollow Industries SA,BR,Sao Paulo,,02/24/1972,
-A000014,Halorn Imports Fisheries LLC.,AE,Dubai,"111 Phase II, Dubai",2019-11-22,A46068048
-A000015,JORORN AND SONS PAPER CORPORATION,,Atlanta,,02/03/1955,
-A000016,Varara Brothers Metals Corporation,US,Boston,,2017-09-03,
-A000017,TEJASURA STEEL G.M.B.H.,DE,Hamburg,"234 Industrial Estate, Hamburg",18 Mar 1990,
-A000018,ELMGROVE AND CO BEARINGS A.G.,DE,Frankfurt,,05/08/1964,
-A000019,Zalyer Exports Alloys PLC,GB,Bristol,,,
-A000020,Coryer National Industries SA,BR,RIO,"238 Industrial Estate, Rio de Janeiro",1976-06-06,
-A000021,Pelwan Exports Cheicals Private Limited,,,,1954,A74584349
-A000022,Yorura Imports Fasteners Ltda,BR,Rio de Janeiro,"76 Tower, Rio de Janeiro",28/01/1960,A88699181
-A000023,Ulmavi Group Solutions SA,FR,Paris,"236 Industrial Estate, Paris",,
-A000024,Pelzon Overseas Textiles Ltda,BR,Curitiba,,10/14/1962,A93176126
-A000025,Vikravi Overseas Cables KK,JP,Osaka,,,
-A000026,Girdle Brothers Castings Limited,GB,Leeds,,1982,
-A000027,Varorn and Sons Fisheries PLC,,Leeds,"280 Tower, Leeds",2006-01-28,
-A000028,Ulmell Brothers Steel Pte Ltd,SG,Singapore,,,
-A000029,Purlin Brothers Cement N.V.,NL,Amsterdam,,1957,A37324731
-A000030,Lorind National Solutions Co Ltd,JP,,,1966,
-A000031,Ignis Polymers SARL,FR,Toulouse,,17 Apr 1975,A63625609
-A000032,Dunlin Timber Private Ltd,IN,,"282 Industrial Estate, Surat",1996,
-A000033,Loresh Brothers Paper Pte Limited,SG,Singapore,"217 Tower, Singapore",11 Dec 1955,
-A000034,Wenesh United Polymers Pte Ltd,SG,Singapore,"345 Works, Singapore",,
-A000035,Haluna Exports Marine SARL,,Lyon,"316 Tower, Lyon",23/12/1991,
-A000036,Shantyer  Global Ceramics Pte Limited,SG,Singapore,"335 Business Park, Singapore",08/01/1963,
-A000037,Jagdish Finance SA,,Lyon,"161 Chambers, Lyon",1973,A16747747
-A000038,zalesh  motors inc,,,"286 Industrial Estate, Dallas",,
-A000039,Lorika Global Castings N.V.,NL,Rotterdam,"163 Export Promotion Zone, Rotterdam",,
-A000040,Westbrook  International Enterprises L.L.C.,AE,Dubai,,2002-07-19,
-A000041,Wenzon Overseas Paper Ltda,,Rio de Janeiro,"160 Compound, Rio de Janeiro",,
-A000042,Ithara Intl. Timber PTE LTD,SG,,,,
-A000043,Varind Imports Solutions SARL,FR,Marseille,"324 Phase II, Marseille",1986,
-A000044,Umesh Capital Private Limited,,Surat,,04/25/1992,
-A000045,Yoravi International Pharma L.L.C.,SG,Singapore,"38 Tower, Singapore",1969,
-A000046,ERIARA & CO INDUSTRIES FZE,AE,ABU,"158 Industrial Estate, Abu Dhabi",21 Oct 1977,
-A000047,LORORN CABLES PTE LTD,SG,Singapore,"156 Compound, Singapore",22 Feb 1978,A93837106
-A000048,Belard & Sons Holdings Corp,US,Phoenix,"206 Phase II, Phoenix",1975-11-05,
-A000049,Erizon Global Minerals plc,GB,Birmingham,,,
+<file path="documentation.html">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reconciler — Problem A Engineering Notes (V1 to V3)</title>
+<style>
+  :root {
+    --bg: #fcfcfb;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --faint: #9ca3af;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --accent: #0f172a;
+    --blue: #2563eb;
+    --teal: #0d9488;
+    --amber: #d97706;
+    --red: #dc2626;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 56px 32px 80px;
+  }
+
+  header {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    margin: 0 0 12px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: #374151;
+    max-width: 720px;
+    margin: 0;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin: 28px 0 40px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  section {
+    margin-bottom: 44px;
+    padding-top: 8px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+  }
+
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 22px 0 8px;
+    color: var(--ink);
+  }
+
+  p { margin: 0 0 12px; color: #1f2937; }
+
+  ul {
+    margin: 6px 0 16px;
+    padding-left: 20px;
+  }
+
+  li {
+    margin-bottom: 6px;
+    color: #1f2937;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12.8px;
+    background: #f3f4f6;
+    padding: 1.5px 5px;
+    border-radius: 3px;
+    color: #111827;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 18px 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .callout {
+    border-left: 3px solid var(--ink);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 18px;
+    margin: 18px 0;
+    font-size: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  th, td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: #f9fafb;
+    font-weight: 600;
+  }
+
+  td.num, th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr.hl td { background: #f8fafc; font-weight: 600; }
+
+  .svg-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 18px 20px 14px;
+    margin: 18px 0;
+  }
+
+  .svg-caption {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    margin-top: 48px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 720px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .page { padding: 32px 18px 48px; }
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 12mm 12mm;
+    }
+    html, body { background: #ffffff; font-size: 12.2px; line-height: 1.52; }
+    .page { max-width: none; padding: 0; }
+    .kpi-strip { grid-template-columns: repeat(4, 1fr) !important; margin: 14px 0 20px; }
+    .grid-2 { grid-template-columns: 1fr 1fr !important; gap: 14px; }
+    section { margin-bottom: 20px; padding-top: 4px; }
+    .sec-head { break-after: avoid; }
+    .svg-wrap, .card, table, .callout, .kpi-strip { break-inside: avoid; }
+    header { margin-bottom: 18px; padding-bottom: 12px; }
+    footer { margin-top: 18px; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="eyebrow">Solvendo Problem A &middot; Entity Resolution Pipeline &middot; Engineering Notes</div>
+    <h1>The Reconciler: V1 &rarr; V3 Evolution</h1>
+    <p class="subtitle">
+      How we went from raw 50k &times; 50k noisy corporate registers to a 0.9706 F1, single-core offline matcher running in 30.8s locally and 49s on cloud EPYC vCPUs.
+    </p>
+  </header>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Stage-2 OOF F1</div>
+      <div class="kpi-val">0.9706</div>
+      <div class="kpi-sub">P = 0.9899 &middot; R = 0.9521</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Local 1-Core Time</div>
+      <div class="kpi-val">30.77s</div>
+      <div class="kpi-sub">Down from 54.90s in V1</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cloud Shell Speedup</div>
+      <div class="kpi-val">2.26&times;</div>
+      <div class="kpi-sub">168.5s &rarr; 74.6s (Xeon 2.2GHz)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Output Pairs</div>
+      <div class="kpi-val">31,287</div>
+      <div class="kpi-sub">Headerless UTF-8 &middot; check OK</div>
+    </div>
+  </div>
+
+  <!-- SECTION 0: WHAT THE DATA ACTUALLY LOOKS LIKE -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">00</span>
+      <h2>What the EDA Showed Before Writing Code</h2>
+    </div>
+    <p>
+      Both <code>register_a.csv</code> and <code>register_b.csv</code> have 50,000 rows; <code>sample_key.csv</code> labels 2,500 A-records (1,649 positive pairs, with 920 having 0 matches, 1,514 with 1 match, and 66 with 2+ matches). Before touching models, <code>eda.py</code> surfaced the exact failure modes we had to design around:
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Missingness &amp; Dirty Fields</div>
+        <svg viewBox="0 0 430 175" aria-label="Missingness by column">
+          <g font-family="ui-monospace, monospace" font-size="11" fill="#374151">
+            <text x="0" y="18">registry_ref</text>
+            <rect x="94" y="8" width="190" height="13" fill="#e5e7eb"/>
+            <rect x="94" y="8" width="137" height="13" fill="#9ca3af"/>
+            <text x="292" y="18" fill="#6b7280">72.1% (ignored)</text>
+
+            <text x="0" y="46">address_line</text>
+            <rect x="94" y="36" width="190" height="13" fill="#e5e7eb"/>
+            <rect x="94" y="36" width="104" height="13" fill="#374151"/>
+            <text x="292" y="46">54.9%</text>
+
+            <text x="0" y="74">incorporated</text>
+            <rect x="94" y="64" width="190" height="13" fill="#e5e7eb"/>
+            <rect x="94" y="64" width="72" height="13" fill="#374151"/>
+            <text x="292" y="74">37.7%</text>
+
+            <text x="0" y="102">city</text>
+            <rect x="94" y="92" width="190" height="13" fill="#e5e7eb"/>
+            <rect x="94" y="92" width="42" height="13" fill="#374151"/>
+            <text x="292" y="102">22.2%</text>
+
+            <text x="0" y="130">jurisdiction</text>
+            <rect x="94" y="120" width="190" height="13" fill="#e5e7eb"/>
+            <rect x="94" y="120" width="16" height="13" fill="#2563eb"/>
+            <text x="292" y="130">8.2%</text>
+
+            <text x="0" y="158">name</text>
+            <rect x="94" y="148" width="190" height="13" fill="#e5e7eb"/>
+            <rect x="94" y="148" width="3" height="13" fill="#dc2626"/>
+            <text x="292" y="158" fill="#dc2626">0.64% (blank!)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Hardest Corruptions in True Positives</div>
+        <ul style="margin-top:0; font-size:13.5px;">
+          <li><strong>Blank names:</strong> 10+ TP pairs have an empty <code>name</code> on one side (matched via date + location).</li>
+          <li><strong>Full rebrands:</strong> Companies like <em>Crescent Finance SARL</em> &harr; <em>YORZON GROUP ENGINEERING SARL</em> in Lyon sharing the exact date <code>2013-05-27</code>.</li>
+          <li><strong>Swapped fields &amp; codes:</strong> <code>city="34 Compound, Osaka"</code> and 3-letter city codes (<code>CUR</code>, <code>SIN</code>, <code>ABU</code>) inferred dynamically at runtime.</li>
+          <li><strong>Split typos &amp; ambiguous dates:</strong> <code>Export sAgro</code> vs <code>Exports Agro</code>, and <code>02/08/1985</code> vs <code>1985-02-08</code> / <code>1985-08-02</code>.</li>
+          <li><strong>No hard 1-to-1:</strong> Many-to-many allowed, plus strict unseen-file generalization (no memorizing names or cities).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: V1 -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>V1: Getting the Core Architecture Right</h2>
+    </div>
+    <p>
+      Comparing 50k &times; 50k = 2.5 billion pairs on 1 CPU core is impossible, so V1 built a clean 4-stage funnel trained with leak-free 5-fold <code>GroupKFold</code> (grouped by <code>a_record_id</code>). Crucially, Stage-1 scores were computed over <em>all</em> 50k &times; 50k candidates during CV too, so B-side competition counts match inference scale 1:1.
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 840 96" aria-label="Pipeline architecture">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system, sans-serif" font-size="12" text-anchor="middle">
+          <rect x="6" y="14" width="142" height="66" fill="#f9fafb" stroke="#d1d5db"/>
+          <text x="77" y="38" font-weight="650" fill="#111827">1. Normalize</text>
+          <text x="77" y="55" font-size="10.5" fill="#6b7280">Swap fix, legal suffix,</text>
+          <text x="77" y="69" font-size="10.5" fill="#6b7280">dynamic city/jur map</text>
+
+          <line x1="148" y1="47" x2="174" y2="47" stroke="#6b7280" stroke-width="1.3" marker-end="url(#arr)"/>
+
+          <rect x="178" y="14" width="150" height="66" fill="#f9fafb" stroke="#d1d5db"/>
+          <text x="253" y="38" font-weight="650" fill="#111827">2. Multi-Pass Block</text>
+          <text x="253" y="55" font-size="10.5" fill="#6b7280">Char (3,4) TF-IDF +</text>
+          <text x="253" y="69" font-size="10.5" fill="#6b7280">phonetic, date, address</text>
+
+          <line x1="328" y1="47" x2="354" y2="47" stroke="#6b7280" stroke-width="1.3" marker-end="url(#arr)"/>
+
+          <rect x="358" y="14" width="142" height="66" fill="#f9fafb" stroke="#d1d5db"/>
+          <text x="429" y="38" font-weight="650" fill="#111827">3. Pair Features</text>
+          <text x="429" y="55" font-size="10.5" fill="#6b7280">RapidFuzz, soft IDF</text>
+          <text x="429" y="69" font-size="10.5" fill="#6b7280">Jaccard, trinary fields</text>
+
+          <line x1="500" y1="47" x2="526" y2="47" stroke="#6b7280" stroke-width="1.3" marker-end="url(#arr)"/>
+
+          <rect x="530" y="14" width="146" height="66" fill="#f9fafb" stroke="#d1d5db"/>
+          <text x="603" y="38" font-weight="650" fill="#111827">4. Stage-1 + Comp</text>
+          <text x="603" y="55" font-size="10.5" fill="#6b7280">Base LightGBM +</text>
+          <text x="603" y="69" font-size="10.5" fill="#6b7280">A/B rank &amp; margin stats</text>
+
+          <line x1="676" y1="47" x2="702" y2="47" stroke="#6b7280" stroke-width="1.3" marker-end="url(#arr)"/>
+
+          <rect x="706" y="14" width="128" height="66" fill="#111827"/>
+          <text x="770" y="38" font-weight="650" fill="#ffffff">5. Stage-2 LGBM</text>
+          <text x="770" y="55" font-size="10.5" fill="#d1d5db">Pairwise + group</text>
+          <text x="770" y="69" font-size="10.5" fill="#d1d5db">&rarr; matches.csv</text>
+        </g>
+      </svg>
+    </div>
+
+    <p>
+      <strong>V1 result:</strong> <strong>0.9695 Stage-2 OOF F1</strong> (<code>P=0.9844</code>, <code>R=0.9551</code>, 25 false positives) across <strong>1.91M candidates</strong>, running in <strong>54.90s</strong> locally.
+    </p>
+    <p>
+      <strong>Where V1 hurt:</strong> When we ran V1 on cloud VMs, single-core latency jumped to <strong>75.0s</strong> (Colab), <strong>82.3s</strong> (Codespaces), and <strong>168.5s</strong> (Cloud Shell) &mdash; blowing past the 90s limit. Also, our error logs caught a subtle Stage-2 bug: <code>p1_a_ratio_max = p1 / (p1_a_max + 1e-6)</code> evaluated to <code>1.0</code> even when <code>p1 = 0.02</code> (the "tallest dwarf" problem), inflating weak candidates in huge cities into <code>p2 &gt; 0.70</code> false positives.
+    </p>
+  </section>
+
+  <!-- SECTION 2: V2 -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>V2: Fixing Accuracy, Recall &amp; "Tallest Dwarf"</h2>
+    </div>
+    <p>
+      Before guessing at fixes, we ran a pass-by-pass blocking ablation and feature profiler. That single diagnostic immediately paid off: <code>ft4_jur</code> generated <strong>631,443</strong> candidates with <strong>0 unique TPs</strong>, and <code>jur_yr_ft2</code> generated <strong>38,759</strong> with <strong>0 unique TPs</strong>.
+    </p>
+    <ul>
+      <li><strong>Cleaner normalization:</strong> Fixed one-sided swaps where <code>address_line</code> was empty (<code>city="234 Tower, New York"</code>), turned sentinels (<code>-</code>, <code>N/A</code>) into empty strings, and expanded dotted business tokens (<code>elec.</code>, <code>engg.</code>, <code>chem.</code>, <code>o/s</code>).</li>
+      <li><strong>Ablation-driven blocking:</strong> Dropped <code>ft4_jur</code> and <code>jur_yr_ft2</code>, tightened <code>rarest_jur</code>, and added exact full-date, exact street-address, and blank-name buckets. Candidates fell <strong>1.91M &rarr; 1.47M</strong> while blocking recall ticked up to <strong>97.03%</strong>. (37 of the remaining 49 misses are full rebrands with zero shared date or street number.)</li>
+      <li><strong>Metadata specificity features:</strong> Added dynamic frequency features (<code>log_city_freq</code>, <code>log_city_year_freq</code>, <code>log_fulldate_loc_freq</code>, <code>log_addr_freq</code>, <code>log_name_freq</code>) so Stage-2 learns that matching <code>Lyon + 2013-05-27</code> is strong evidence of a rebrand while <code>Singapore + 2005</code> is mostly coincidence.</li>
+      <li><strong>Killed the tallest-dwarf bug:</strong> Replaced raw ratios with smoothed ratios <code>p1 / (max + 0.05)</code>, softmax-style shares <code>p1 / (sum + 0.10)</code>, logit margins, and <code>monotone_constraints=+1</code> on <code>p1</code> and <code>logit_p1</code>.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Biggest accuracy jump:</strong> Stage-2 OOF F1 climbed from <strong>0.9695 &rarr; 0.9717</strong> (95% CI <code>[0.9656, 0.9775]</code>), false positives dropped from <strong>25 &rarr; 20</strong>, and feature time fell from <strong>31.9s &rarr; 21.6s</strong>. Still, V2 total runtime barely budged (54.4s local, 82.3s Codespaces) because LightGBM grew ~250 trees over 1.47M rows.
+    </div>
+  </section>
+
+  <!-- SECTION 3: V3 -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>V3: 2&times; Faster Single-Core Runtime Across All Clouds</h2>
+    </div>
+    <p>
+      To get comfortable headroom under 90s even on slow 2.2 GHz Xeon VMs, V3 attacked the three places where CPU cycles were being wasted:
+    </p>
+    <ul>
+      <li><strong>Trimmed low-yield blocking + vectorized pruning:</strong> Dropped <code>rarest_jur</code> (559k cands for 1 unique TP) and <code>nospace7</code> (386k cands for 2 unique TPs), and moved jurisdiction/year conflict checks into vectorized NumPy (<strong>1.47M &rarr; 1.19M</strong> raw candidates).</li>
+      <li><strong>Stage-0 cheap gate:</strong> Before running heavy edit distances or token loops, evaluate only <code>tfidf_char_cos</code>, fast C++ <code>JaroWinkler</code>, and integer date/address checks. Rejects obvious negatives early (<strong>1.19M &rarr; 1.08M</strong>, losing just 1 TP).</li>
+      <li><strong>Streamlined RapidFuzz calls:</strong> Dropped slow <code>DamerauLevenshtein</code> on <code>nospace</code>, replaced <code>core_dl</code> with bit-parallel <code>Levenshtein</code>, and reused Stage-0 <code>core_jw</code>. Features dropped <strong>21.6s &rarr; 13.45s</strong> locally.</li>
+      <li><strong><code>p1 &ge; 0.005</code> Stage-2 gate + leaner trees:</strong> Only pairs with <code>p1 &ge; 0.005</code> enter Stage-2 (<strong>1.08M &rarr; 41,430 rows</strong>), and <code>learning_rate=0.07</code> halved tree counts. Combined <code>Stage1+Group+Stage2</code> plunged from <strong>17.98s &rarr; 3.85s</strong> (<strong>4.7&times; faster</strong>)!</li>
+    </ul>
+
+    <!-- CHART: CLOUD BENCHMARK V2 vs V3 -->
+    <div class="svg-wrap">
+      <div class="card-title">Single-Core Wall-Clock Runtime: V2 vs V3 (taskset -c 0)</div>
+      <svg viewBox="0 0 820 220" aria-label="V2 vs V3 runtime across environments">
+        <!-- Grid lines -->
+        <g stroke="#e5e7eb" stroke-width="1">
+          <line x1="170" y1="20" x2="170" y2="178"/>
+          <line x1="315" y1="20" x2="315" y2="178"/>
+          <line x1="460" y1="20" x2="460" y2="178"/>
+          <line x1="605" y1="20" x2="605" y2="178"/>
+          <line x1="750" y1="20" x2="750" y2="178"/>
+        </g>
+        <!-- 90s limit line: 170 + 90 * 3.222 = 460 -->
+        <line x1="460" y1="14" x2="460" y2="184" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="464" y="23" font-family="ui-monospace, monospace" font-size="10.5" fill="#dc2626" font-weight="600">90s limit</text>
+
+        <!-- Axis labels (scale: 0..180s => 170..750, 3.222 px/s) -->
+        <g font-family="ui-monospace, monospace" font-size="10.5" fill="#6b7280" text-anchor="middle">
+          <text x="170" y="196">0s</text>
+          <text x="315" y="196">45s</text>
+          <text x="460" y="196">90s</text>
+          <text x="605" y="196">135s</text>
+          <text x="750" y="196">180s</text>
+        </g>
+
+        <!-- Row 1: Local (54.35s -> 30.77s) -->
+        <g font-family="-apple-system, sans-serif" font-size="12" style="paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round;">
+          <text x="0" y="42" font-weight="600" fill="#111827" stroke="none">Local Host</text>
+          <rect x="170" y="27" width="175" height="11" fill="#cbd5e1" stroke="none"/>
+          <text x="351" y="36" font-family="ui-monospace, monospace" font-size="10.5" fill="#6b7280">54.4s (V2)</text>
+          <rect x="170" y="40" width="99" height="12" fill="#0f172a" stroke="none"/>
+          <text x="275" y="50" font-family="ui-monospace, monospace" font-size="10.5" fill="#111827" font-weight="600">30.8s (1.77&times;)</text>
+
+          <!-- Row 2: Colab EPYC 7B12 (76.5s -> 49.2s wall) -->
+          <text x="0" y="84" font-weight="600" fill="#111827" stroke="none">Colab (EPYC 7B12)</text>
+          <rect x="170" y="69" width="247" height="11" fill="#cbd5e1" stroke="none"/>
+          <text x="423" y="78" font-family="ui-monospace, monospace" font-size="10.5" fill="#6b7280">76.5s wall</text>
+          <rect x="170" y="82" width="159" height="12" fill="#2563eb" stroke="none"/>
+          <text x="335" y="92" font-family="ui-monospace, monospace" font-size="10.5" fill="#111827" font-weight="600">49.2s wall (1.58&times;)</text>
+
+          <!-- Row 3: Codespaces EPYC 7763 (84.6s -> 50.3s wall) -->
+          <text x="0" y="126" font-weight="600" fill="#111827" stroke="none">Codespaces (EPYC 7763)</text>
+          <rect x="170" y="111" width="273" height="11" fill="#cbd5e1" stroke="none"/>
+          <text x="449" y="120" font-family="ui-monospace, monospace" font-size="10.5" fill="#6b7280">84.6s wall</text>
+          <rect x="170" y="124" width="162" height="12" fill="#2563eb" stroke="none"/>
+          <text x="338" y="134" font-family="ui-monospace, monospace" font-size="10.5" fill="#111827" font-weight="600">50.3s wall (1.70&times;)</text>
+
+          <!-- Row 4: Cloud Shell Xeon 2.20GHz (170.6s -> 77.0s wall) -->
+          <text x="0" y="168" font-weight="600" fill="#111827" stroke="none">Cloud Shell (Xeon 2.2G)</text>
+          <rect x="170" y="153" width="550" height="11" fill="#fca5a5" stroke="none"/>
+          <text x="726" y="162" font-family="ui-monospace, monospace" font-size="10.5" fill="#dc2626">170.6s wall</text>
+          <rect x="170" y="166" width="248" height="12" fill="#0d9488" stroke="none"/>
+          <text x="424" y="176" font-family="ui-monospace, monospace" font-size="10.5" fill="#111827" font-weight="600">77.0s wall (2.26&times;)</text>
+        </g>
+
+        <!-- Legend -->
+        <g font-family="ui-monospace, monospace" font-size="10.5" fill="#4b5563">
+          <rect x="570" y="206" width="10" height="10" fill="#cbd5e1"/>
+          <text x="585" y="215">V2 Baseline</text>
+          <rect x="678" y="206" width="10" height="10" fill="#2563eb"/>
+          <text x="693" y="215">V3 Optimized</text>
+        </g>
+      </svg>
+      <div class="svg-caption">Every cloud environment produced the exact same candidate funnel (1,190,338 &rarr; 1,077,906 &rarr; 41,430) and 31,287 unique pairs.</div>
+    </div>
+
+    <!-- CHART: V3 STAGE BREAKDOWN -->
+    <div class="svg-wrap">
+      <div class="card-title">V3 Stage Breakdown (Seconds on 1 CPU Core)</div>
+      <svg viewBox="0 0 820 155" aria-label="V3 stage breakdown stacked bars">
+        <!-- Scale: 0..80s => 170..750 (7.25 px/s) -->
+        <g font-family="-apple-system, sans-serif" font-size="12">
+          <!-- Local: 3.34 + 9.09 + 0.94 + 13.45 + 3.85 = 30.77s -->
+          <text x="0" y="30" font-weight="600" fill="#111827">Local (30.77s)</text>
+          <rect x="170" y="16" width="24" height="18" fill="#64748b"/>
+          <rect x="194" y="16" width="66" height="18" fill="#0f172a"/>
+          <rect x="260" y="16" width="7" height="18" fill="#94a3b8"/>
+          <rect x="267" y="16" width="98" height="18" fill="#2563eb"/>
+          <rect x="365" y="16" width="28" height="18" fill="#0d9488"/>
+          <text x="401" y="29" font-family="ui-monospace, monospace" font-size="10.5" fill="#374151">Norm 3.3s | Block 9.1s | S0 0.9s | Feat 13.5s | LGBM 3.9s</text>
+
+          <!-- Colab: 5.53 + 14.91 + 1.48 + 20.92 + 4.59 = 47.52s -->
+          <text x="0" y="62" font-weight="600" fill="#111827">Colab (47.52s)</text>
+          <rect x="170" y="48" width="40" height="18" fill="#64748b"/>
+          <rect x="210" y="48" width="108" height="18" fill="#0f172a"/>
+          <rect x="318" y="48" width="11" height="18" fill="#94a3b8"/>
+          <rect x="329" y="48" width="152" height="18" fill="#2563eb"/>
+          <rect x="481" y="48" width="33" height="18" fill="#0d9488"/>
+          <text x="522" y="61" font-family="ui-monospace, monospace" font-size="10.5" fill="#374151">5.5s | 14.9s | 1.5s | 20.9s | 4.6s</text>
+
+          <!-- Codespaces: 4.83 + 14.12 + 1.41 + 23.22 + 4.76 = 48.43s -->
+          <text x="0" y="94" font-weight="600" fill="#111827">Codespaces (48.43s)</text>
+          <rect x="170" y="80" width="35" height="18" fill="#64748b"/>
+          <rect x="205" y="80" width="102" height="18" fill="#0f172a"/>
+          <rect x="307" y="80" width="10" height="18" fill="#94a3b8"/>
+          <rect x="317" y="80" width="168" height="18" fill="#2563eb"/>
+          <rect x="485" y="80" width="35" height="18" fill="#0d9488"/>
+          <text x="528" y="93" font-family="ui-monospace, monospace" font-size="10.5" fill="#374151">4.8s | 14.1s | 1.4s | 23.2s | 4.8s</text>
+
+          <!-- Cloud Shell: 7.18 + 22.48 + 2.35 + 34.10 + 8.36 = 74.63s -->
+          <text x="0" y="126" font-weight="600" fill="#111827">Cloud Shell (74.63s)</text>
+          <rect x="170" y="112" width="52" height="18" fill="#64748b"/>
+          <rect x="222" y="112" width="163" height="18" fill="#0f172a"/>
+          <rect x="385" y="112" width="17" height="18" fill="#94a3b8"/>
+          <rect x="402" y="112" width="247" height="18" fill="#2563eb"/>
+          <rect x="649" y="112" width="61" height="18" fill="#0d9488"/>
+          <text x="716" y="125" font-family="ui-monospace, monospace" font-size="10.5" fill="#374151">74.6s</text>
+        </g>
+
+        <g font-family="ui-monospace, monospace" font-size="10.5" fill="#4b5563">
+          <rect x="170" y="142" width="10" height="10" fill="#64748b"/><text x="184" y="151">Load+Norm</text>
+          <rect x="265" y="142" width="10" height="10" fill="#0f172a"/><text x="279" y="151">Blocking</text>
+          <rect x="355" y="142" width="10" height="10" fill="#94a3b8"/><text x="369" y="151">Stage0</text>
+          <rect x="430" y="142" width="10" height="10" fill="#2563eb"/><text x="444" y="151">Features</text>
+          <rect x="518" y="142" width="10" height="10" fill="#0d9488"/><text x="532" y="151">Stage1+Group+Stage2</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION 4: SIDE-BY-SIDE NUMBERS -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>V1 vs V2 vs V3 Scorecard &amp; Sanity Checks</h2>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">V1 Baseline</th>
+          <th class="num">V2 Accuracy Pass</th>
+          <th class="num">V3 Speed Pass</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Candidate Funnel (Raw &rarr; S0 &rarr; S2)</td>
+          <td class="num">1.91M &rarr; &mdash; &rarr; 1.91M</td>
+          <td class="num">1.47M &rarr; &mdash; &rarr; 1.47M</td>
+          <td class="num">1.19M &rarr; 1.08M &rarr; 41.4k</td>
+        </tr>
+        <tr>
+          <td>Blocking / Stage-0 Recall</td>
+          <td class="num">96.91% (1,598/1,649)</td>
+          <td class="num">97.03% (1,600/1,649)</td>
+          <td class="num">96.79% / 96.73%</td>
+        </tr>
+        <tr>
+          <td>Stage-1 OOF (P / R / F1)</td>
+          <td class="num">0.984 / 0.945 / 0.9641</td>
+          <td class="num">0.989 / 0.950 / 0.9694</td>
+          <td class="num">0.984 / 0.950 / 0.9667</td>
+        </tr>
+        <tr class="hl">
+          <td>Stage-2 OOF F1 (P / R)</td>
+          <td class="num">0.9695 (0.984 / 0.955)</td>
+          <td class="num">0.9717 (0.988 / 0.956)</td>
+          <td class="num">0.9706 (0.990 / 0.952)</td>
+        </tr>
+        <tr>
+          <td>Stage-2 Bootstrap 95% CI (F1)</td>
+          <td class="num">[0.9637, 0.9756]</td>
+          <td class="num">[0.9656, 0.9775]</td>
+          <td class="num">[0.9648, 0.9768]</td>
+        </tr>
+        <tr>
+          <td>OOF False Positives (of 2,500 A)</td>
+          <td class="num">25</td>
+          <td class="num">20</td>
+          <td class="num">16</td>
+        </tr>
+        <tr class="hl">
+          <td>Local 1-Core Inference</td>
+          <td class="num">54.90s</td>
+          <td class="num">54.35s</td>
+          <td class="num">30.77s</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Multiplicity Sanity Check (matches.csv vs key)</div>
+        <table style="margin:0; border:none;">
+          <thead>
+            <tr><th>Matches / A</th><th class="num">Predicted (50k)</th><th class="num">Sample Key (2.5k)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0 matches</td><td class="num">39.87% (19,937)</td><td class="num">36.80% (920)</td></tr>
+            <tr><td>1 match</td><td class="num">57.73% (28,863)</td><td class="num">60.56% (1,514)</td></tr>
+            <tr><td>2 matches</td><td class="num">2.35% (1,176)</td><td class="num">2.52% (63)</td></tr>
+            <tr><td>3+ matches</td><td class="num">0.05% (24)</td><td class="num">0.12% (3)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">How to Run &amp; Verify Offline</div>
+        <p style="font-size:13px; margin-bottom:8px;">
+          Zero network calls, zero <code>pandas</code> in inference, single-core pinned inside <code>run.sh</code> and LightGBM (<code>num_threads=1</code>):
+        </p>
+        <p style="font-family:var(--mono); font-size:12px; background:#f3f4f6; padding:10px; margin:0; line-height:1.5;">
+          taskset -c 0 ./run.sh register_a.csv register_b.csv matches.csv<br>
+          python3 check_format.py matches.csv<br>
+          # OK: matches.csv is well-formed &mdash; 31,287 unique pairs.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>solvendo-problem-a &middot; V3 (commit e0b6b65)</span>
+    <span>All metrics measured on full 50k &times; 50k registers &amp; 5-fold GroupKFold OOF</span>
+  </footer>
+
+</div>
+</body>
+</html>
 </file>
 
-<file path="register_b.csv">
-record_id,name,jurisdiction,city,address_line,incorporated,registry_ref
-B000000,TEJASIKA BROS. TEXTILES INC,US,,,07/05/2016,B65319832
-B000001,Shantuna Overseas Seeds KK,JP,Tokyo,"241 Industrial Estate, Tokyo",4 Nov 1959,
-B000002,"Ravavi & Sons Steel Co, Ltd",,,"391 Trade Centre, Tokyo",,
-B000003,NIMBUS FOODS N.V.,NL,Rotterdam,"155 Commerce House, Rotterdam",14/02/2016,B15653568
-B000004,Ulmesh Power Pte Ltd,SG,Singapore,,2 Sep 2015,
-B000005,Brackish & Sons Textiles Pte Ltd,SG,Singapore,,2012,
-B000006,Norura Gropu Solutions AG,DE,,,01/11/1957,B56428003
-B000007,Noresh Foods Pte. Ltd.,SG,SIN,,1974-09-24,
-B000008,QUINZON UNITED GRANITE LLC,AE,Sharjah,,,B66434434
-B000009,Varind Global Forgings gmbh,DE,Hamburg,,2022,
-B000010,Praszon Global Alloys L.L.C.,AE,"243 Industrial Estate, Dubai",Dubai,11/06/2006,B32958930
-B000011,Weneen & Co Forgings L.L.C.,AE,Sharjah,"348 Tower, Sharjah",10/18/2011,B34903991
-B000012,Kritiwan Exports Pigments LLC.,AE,Abu Dhabi,,12 Dec 1986,
-B000013,Torwan  Chemicals Inc.,US,Atlanta,,,
-B000014,DEVARAJ FISHERIES SARL,FR,Marseille,,2001,B89910440
-B000015,Solstice Enterprises Ltda.,BR,,,,
-B000016,Norika Exports Castings Private Limited,IN,Pune,"42 Commerce House, Pune",15 Dec 1995,
-B000017,Eriuna National Chemicals Private Limited,IN,,,,B14850750
-B000018,Wenyx Exports Pigments LLC,US,Seattle,"50 Industrial Estate, Seattle",12/25/2011,
-B000019,ORVESH OVERSEAS SHIPPING B.V.,NL,Rotterdam,,,
-B000020,BHARITH MARINE SA,BR,Sao Paulo,,,
-B000021,Vanguard  & Co Shipping SA,BR,,,03/16/2024,
-B000022,mortise rubber sa,BR,BEL,,26/05/2007,
-B000023,Mistral Bearings Co Ltd,JP,Fukuoka,,04/09/1981,
-B000024,Yoryx Brothers Solutions Pte. Ltd.,SG,Singapore,"298 Tower, Singapore",,
-B000025,HIRAWAN GROUP FOODS LIMITED,GB,,"221 Commerce House, Edinburgh",,B94605510
-B000026,Ravard National Packaging PLC,GB,Bristol,"225 Business Park, Bristol",28 Mar 1962,
-B000027,Prakash National Cement Aktiengesellschaft,DE,Stuttgart,"339 Export Promotion Zone, Stuttgart",20 Aug 2011,B91362868
-B000028,Lakshmi United Textiles Co Ltd,JP,Osaka,"174 Industrial Estate, Osaka",,
-B000029,WENESH NATIONAL MARINE N.V.,NL,,"377 Works, Amsterdam",03/02/1971,B33187860
-B000030,GIRDLE BROTHERS BEARINGS N.V.,NL,Rotterdam,"374 Business Park, Rotterdam",,
-B000031,YORYER UNITED SEEDS KABUSHIKI KAISHA,JP,Fukuoka,,05/10/1995,
-B000032,Arard Exports Systems Sarl,FR,,,04/17/2005,B66733928
-B000033,Delphi Imports Seeds SARL,FR,,,10 Feb 2018,
-B000034,ORVUNA INTL. CABLES KK,,Fukuoka,"393 Compound, Fukuoka",06/08/1986,B72669233
-B000035,WENZON AND SONS FINANCE GMBH,DE,,,,B41954932
-B000036,Norura Global Electronics NV,NL,Eindhoven,,14 Dec 1995,
-B000037,Maplecroft Overseas Fihseries FZE,AE,Dubai,"391 Business Park, Dubai",10/13/1955,
-B000038,Bharavi Forgings PLC,GB,London,,1990,
-B000039,TORORN & SONS TRADING LTD.,IN,Indore,,09/05/2023,
-B000040,WENYER AND CO TRADING FZE,AE,Dubai,,07/03/1994,B60528241
-B000041,Lakeside Brothers Foods FZE,AE,Sharjah,,1981,B56153624
-B000042,Vanguard Global Finance Inc,US,Phoenix,"384 Trade Centre, Phoenix",,
-B000043,erizon and sons fisheries limited,GB,Leeds,"148 Compound, Leeds",2007-08-03,
-B000044,Summit Export sAgro Pte Ltd,SG,,,,B48537003
-B000045,Tejasith  Minearls Ltda,BR,Rio de Janeiro,"173 Business Park, Rio de Janeiro",,
-B000046,Ulmuna and Sons Infrastructure KK,JP,Fukuoka,"152 Works, Fukuoka",,
-B000047,Fulcrum Group Logistics SA,BR,Belo Horizonte,"18 Trade Centre, Belo Horizonte",,B31393189
-B000048,Kalorn Group Paper KK,JP,Nagoya,,1996,
-B000049,Pelell  Rubber SA,FR,NAN,,,
+<file path="eda.py">
+#!/usr/bin/env python3
+"""Phase 1: Full-dataset EDA for Solvendo Problem A."""
+import csv
+import re
+import sys
+import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from rapidfuzz.distance import JaroWinkler, Levenshtein
+
+
+ADDR_KEYWORDS = {
+    "compound", "tower", "estate", "park", "centre", "center", "house",
+    "works", "phase", "chambers", "zone", "road", "street", "avenue", "plaza",
+    "industrial", "business", "trade", "commerce", "complex", "annex", "block",
+    "floor", "suite", "building", "bldg", "rd", "st", "ave", "blvd", "lane",
+    "drive", "way", "court", "square", "sector", "plot", "unit", "no",
+}
+
+DATE_PATTERNS = [
+    ("YYYY-MM-DD", re.compile(r"^\d{4}-\d{2}-\d{2}$")),
+    ("DD/MM/YYYY_or_MM/DD/YYYY", re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$")),
+    ("D_Mon_YYYY", re.compile(r"^\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}$")),
+    ("Mon_D_YYYY", re.compile(r"^[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}$")),
+    ("YYYY", re.compile(r"^\d{4}$")),
+]
+
+MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+
+
+def load_csv(path: Path):
+    rows = []
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            rows.append(r)
+    return rows
+
+
+def looks_like_address(val: str) -> bool:
+    if not val:
+        return False
+    if any(c.isdigit() for c in val) or "," in val:
+        return True
+    tokens = set(re.findall(r"[a-z]+", val.lower()))
+    return bool(tokens & ADDR_KEYWORDS)
+
+
+def classify_date_format(s: str) -> str:
+    s = s.strip()
+    if not s:
+        return "EMPTY"
+    for name, pat in DATE_PATTERNS:
+        if pat.match(s):
+            return name
+    return f"OTHER({s})"
+
+
+def parse_date(s: str):
+    s = s.strip()
+    if not s:
+        return None, frozenset()
+    if re.match(r"^\d{4}$", s):
+        return int(s), frozenset()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", s)
+    if m:
+        return int(m.group(1)), frozenset({(int(m.group(2)), int(m.group(3)))})
+    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", s)
+    if m:
+        a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        cands = set()
+        if 1 <= a <= 12 and 1 <= b <= 31:
+            cands.add((a, b))
+        if 1 <= b <= 12 and 1 <= a <= 31:
+            cands.add((b, a))
+        return y, frozenset(cands)
+    m = re.match(r"^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$", s)
+    if m:
+        d, mon_s, y = int(m.group(1)), m.group(2).lower(), int(m.group(3))
+        if mon_s in MONTH_MAP:
+            return y, frozenset({(MONTH_MAP[mon_s], d)})
+    m = re.match(r"^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$", s)
+    if m:
+        mon_s, d, y = m.group(1).lower(), int(m.group(2)), int(m.group(3))
+        if mon_s in MONTH_MAP:
+            return y, frozenset({(MONTH_MAP[mon_s], d)})
+    return None, frozenset()
+
+
+def main():
+    base = Path(__file__).resolve().parent
+    rows_a = load_csv(base / "register_a.csv")
+    rows_b = load_csv(base / "register_b.csv")
+    key_rows = load_csv(base / "sample_key.csv")
+
+    map_a = {r["record_id"]: r for r in rows_a}
+    map_b = {r["record_id"]: r for r in rows_b}
+
+    print("=" * 72)
+    print("1. ROW COUNTS")
+    print("=" * 72)
+    print(f"register_a.csv : {len(rows_a):,}")
+    print(f"register_b.csv : {len(rows_b):,}")
+    print(f"sample_key.csv : {len(key_rows):,}")
+
+    print("\n" + "=" * 72)
+    print("2. SAMPLE_KEY MULTIPLICITY")
+    print("=" * 72)
+    a_to_b = defaultdict(list)
+    b_to_a = defaultdict(list)
+    for r in key_rows:
+        aid = r["a_record_id"].strip()
+        bid = r["b_record_id"].strip()
+        if bid:
+            a_to_b[aid].append(bid)
+            b_to_a[bid].append(aid)
+        else:
+            a_to_b.setdefault(aid, [])
+
+    mult_counts = Counter()
+    for aid, bids in a_to_b.items():
+        n = len(bids)
+        mult_counts[n if n < 3 else "3+"] += 1
+
+    print(f"Unique a_record_id in sample_key: {len(a_to_b):,}")
+    print(f"Total positive (a, b) pairs     : {sum(len(v) for v in a_to_b.values()):,}")
+    for k in [0, 1, 2, "3+"]:
+        print(f"  A-records with {k} matches: {mult_counts[k]:,}")
+
+    b_mult = Counter(len(v) for v in b_to_a.values())
+    print(f"Unique b_record_id matched      : {len(b_to_a):,}")
+    print(f"B-record multiplicity dist      : {dict(sorted(b_mult.items()))}")
+
+    print("\n" + "=" * 72)
+    print("3. MISSINGNESS RATES PER COLUMN")
+    print("=" * 72)
+    cols = list(rows_a[0].keys())
+    for col in cols:
+        miss_a = sum(1 for r in rows_a if not r[col].strip()) / len(rows_a) * 100
+        miss_b = sum(1 for r in rows_b if not r[col].strip()) / len(rows_b) * 100
+        print(f"  {col:14s}: A={miss_a:5.2f}% missing | B={miss_b:5.2f}% missing")
+
+    print("\n" + "=" * 72)
+    print("4. CORRUPTION FREQUENCIES ON TRUE POSITIVES")
+    print("=" * 72)
+    tp_pairs = [(aid, bid) for aid, bids in a_to_b.items() for bid in bids]
+    n_tp = len(tp_pairs)
+
+    swap_a = swap_b = 0
+    jur_both_match = jur_both_mismatch = jur_one_missing = jur_both_missing = 0
+    date_exact = date_swapped_slash = date_year_only = date_conflict_md = date_conflict_year = date_missing = 0
+    lev_sims = []
+    jw_sims = []
+    pair_details = []
+
+    for aid, bid in tp_pairs:
+        ra, rb = map_a[aid], map_b[bid]
+        # Swapped city/address
+        if looks_like_address(ra["city"]) and ra["address_line"] and not looks_like_address(ra["address_line"]):
+            swap_a += 1
+        if looks_like_address(rb["city"]) and rb["address_line"] and not looks_like_address(rb["address_line"]):
+            swap_b += 1
+
+        # Jurisdiction
+        ja, jb = ra["jurisdiction"].strip().upper(), rb["jurisdiction"].strip().upper()
+        if not ja and not jb:
+            jur_both_missing += 1
+        elif not ja or not jb:
+            jur_one_missing += 1
+        elif ja == jb:
+            jur_both_match += 1
+        else:
+            jur_both_mismatch += 1
+
+        # Dates
+        ya, mda = parse_date(ra["incorporated"])
+        yb, mdb = parse_date(rb["incorporated"])
+        if ya is None or yb is None:
+            date_missing += 1
+        elif ya != yb:
+            date_conflict_year += 1
+        else:
+            if not mda or not mdb:
+                date_year_only += 1
+            elif mda & mdb:
+                if len(mda) == 2 or len(mdb) == 2:
+                    if mda == mdb and len(mda) == 1:
+                        date_exact += 1
+                    else:
+                        date_swapped_slash += 1
+                else:
+                    date_exact += 1
+            else:
+                date_conflict_md += 1
+
+        # Name similarity
+        na = ra["name"].strip().lower()
+        nb = rb["name"].strip().lower()
+        ls = Levenshtein.normalized_similarity(na, nb)
+        jw = JaroWinkler.normalized_similarity(na, nb)
+        lev_sims.append(ls)
+        jw_sims.append(jw)
+        pair_details.append((ls, jw, aid, bid, ra, rb))
+
+    print(f"Total TP pairs: {n_tp}")
+    print(f"Swapped city/addr in A: {swap_a} ({swap_a/n_tp*100:.2f}%), in B: {swap_b} ({swap_b/n_tp*100:.2f}%)")
+    print(f"Jurisdiction: match={jur_both_match} ({jur_both_match/n_tp*100:.2f}%), "
+          f"mismatch={jur_both_mismatch} ({jur_both_mismatch/n_tp*100:.2f}%), "
+          f"one_missing={jur_one_missing} ({jur_one_missing/n_tp*100:.2f}%), "
+          f"both_missing={jur_both_missing} ({jur_both_missing/n_tp*100:.2f}%)")
+    print(f"Date: exact={date_exact} ({date_exact/n_tp*100:.2f}%), "
+          f"slash_ambig_match={date_swapped_slash} ({date_swapped_slash/n_tp*100:.2f}%), "
+          f"year_only={date_year_only} ({date_year_only/n_tp*100:.2f}%), "
+          f"md_conflict={date_conflict_md} ({date_conflict_md/n_tp*100:.2f}%), "
+          f"year_conflict={date_conflict_year} ({date_conflict_year/n_tp*100:.2f}%), "
+          f"missing={date_missing} ({date_missing/n_tp*100:.2f}%)")
+
+    # Date format inventory across all rows
+    dfmt_a = Counter(classify_date_format(r["incorporated"]) for r in rows_a)
+    dfmt_b = Counter(classify_date_format(r["incorporated"]) for r in rows_b)
+    print("\nDate format inventory (A):", dict(dfmt_a.most_common(15)))
+    print("Date format inventory (B):", dict(dfmt_b.most_common(15)))
+
+    lev_sorted = sorted(lev_sims)
+    jw_sorted = sorted(jw_sims)
+    print(f"\nName Levenshtein sim: min={lev_sorted[0]:.3f}, p01={lev_sorted[int(0.01*n_tp)]:.3f}, "
+          f"p05={lev_sorted[int(0.05*n_tp)]:.3f}, p50={lev_sorted[int(0.5*n_tp)]:.3f}")
+    print(f"Name JaroWinkler sim: min={jw_sorted[0]:.3f}, p01={jw_sorted[int(0.01*n_tp)]:.3f}, "
+          f"p05={jw_sorted[int(0.05*n_tp)]:.3f}, p50={jw_sorted[int(0.5*n_tp)]:.3f}")
+
+    print("\nBottom 20 lowest-similarity TP pairs (by Levenshtein on raw lowercased name):")
+    pair_details.sort(key=lambda x: x[0])
+    for ls, jw, aid, bid, ra, rb in pair_details[:20]:
+        print(f"  lev={ls:.3f} jw={jw:.3f} | {aid}: {ra['name']!r} [{ra['jurisdiction']},{ra['city']},{ra['address_line']},{ra['incorporated']}]")
+        print(f"                      | {bid}: {rb['name']!r} [{rb['jurisdiction']},{rb['city']},{rb['address_line']},{rb['incorporated']}]")
+
+    print("\n" + "=" * 72)
+    print("5. LEGAL SUFFIX & CITY ABBREVIATION INVENTORY (FULL A + B)")
+    print("=" * 72)
+    tail_tokens = Counter()
+    two_tail_tokens = Counter()
+    for r in rows_a + rows_b:
+        toks = r["name"].strip().split()
+        if toks:
+            tail_tokens[toks[-1]] += 1
+        if len(toks) >= 2:
+            two_tail_tokens[" ".join(toks[-2:])] += 1
+    print("Top 35 last tokens:", tail_tokens.most_common(35))
+    print("Top 35 last-2 tokens:", two_tail_tokens.most_common(35))
+
+    city_3 = Counter()
+    city_full = Counter()
+    for r in rows_a + rows_b:
+        c = r["city"].strip()
+        if not c:
+            continue
+        if len(c) == 3 and c.isupper() and c.isalpha():
+            city_3[c] += 1
+        elif len(c) <= 4 and c.isupper():
+            city_3[c] += 1
+        elif not looks_like_address(c):
+            city_full[c] += 1
+    print(f"\nUnique 3-4 letter uppercase city codes ({len(city_3)}):", city_3.most_common(30))
+    print(f"Top 30 full city names ({len(city_full)}):", city_full.most_common(30))
+
+
+if __name__ == "__main__":
+    main()
 </file>
 
-<file path="sample_key.csv">
-a_record_id,b_record_id
-A000003,B020583
-A000023,B046361
-A000047,B030418
-A000056,
-A000070,B043290
-A000074,
-A000085,B002280
-A000108,B021403
-A000120,B036297
-A000139,B043070
-A000144,B000034
-A000152,B039086
-A000192,B026655
-A000197,B005421
-A000211,
-A000233,
-A000239,
-A000248,B031850
-A000284,B023622
-A000296,B030031
-A000406,B025130
-A000452,
-A000467,
-A000475,B027455
-A000482,B049114
-A000490,B002113
-A000542,B043430
-A000586,
-A000597,B005133
-A000599,B002211
-A000617,B020728
-A000653,
-A000664,B040150
-A000665,
-A000690,
-A000694,
-A000702,B040260
-A000713,B026684
-A000716,B034855
-A000747,
-A000754,B019751
-A000758,
-A000787,
-A000811,B048317
-A000825,B048240
-A000831,
-A000837,B026066
-A000860,B042045
-A000903,B007896
-A000903,B035689
+<file path="predict.py">
+#!/usr/bin/env python3
+"""Fast single-core inference entrypoint called by run.sh."""
+from __future__ import annotations
+
+import os
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "LOKY_MAX_CPU_COUNT"):
+    os.environ[_var] = "1"
+
+import csv
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+BASE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE_DIR))
+
+from src.blocking import generate_candidates
+from src.features import extract_pairwise_features
+from src.modeling import compute_competition_features, load_models
+from src.normalize import load_and_normalize_pair
+
+
+def main():
+    if len(sys.argv) != 4:
+        print("Usage: python3 predict.py <register_a.csv> <register_b.csv> <matches.csv>", file=sys.stderr)
+        sys.exit(2)
+
+    path_a, path_b, path_out = sys.argv[1], sys.argv[2], sys.argv[3]
+    t0 = time.perf_counter()
+
+    reg_a, reg_b = load_and_normalize_pair(path_a, path_b, keep_raw=False)
+    t1 = time.perf_counter()
+
+    blk = generate_candidates(reg_a, reg_b)
+    t2 = time.perf_counter()
+
+    X1 = extract_pairwise_features(reg_a, reg_b, blk)
+    t3 = time.perf_counter()
+
+    m1, m2, meta = load_models(BASE_DIR / "model")
+    tau = float(meta["threshold"])
+
+    n_s2 = 0
+    if len(blk.a_idx) > 0:
+        p1 = m1.predict(X1, num_threads=1).astype(np.float32)
+        t4 = time.perf_counter()
+
+        comp = compute_competition_features(p1, blk.a_idx, blk.b_idx)
+        t5 = time.perf_counter()
+
+        s2_mask = p1 >= 0.005
+        s2_idx = np.flatnonzero(s2_mask)
+        n_s2 = len(s2_idx)
+        if n_s2 > 0:
+            X2_sub = np.hstack([X1[s2_idx], comp[s2_idx]])
+            p2_sub = m2.predict(X2_sub, num_threads=1).astype(np.float32)
+            sel = s2_idx[p2_sub >= tau]
+        else:
+            sel = np.empty(0, dtype=np.int64)
+        t6 = time.perf_counter()
+    else:
+        t4 = t5 = t6 = t3
+        sel = np.empty(0, dtype=np.int64)
+
+    a_ids = reg_a.record_ids
+    b_ids = reg_b.record_ids
+    with open(path_out, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        for idx in sel.tolist():
+            writer.writerow((a_ids[int(blk.a_idx[idx])], b_ids[int(blk.b_idx[idx])]))
+    t7 = time.perf_counter()
+
+    print(
+        f"Timing (s): Load+Norm={t1-t0:.2f} | Blocking={blk.stats['blocking_time_s']:.2f} | "
+        f"Stage0={blk.stats['stage0_time_s']:.2f} | Features={t3-t2:.2f} | "
+        f"Stage1={t4-t3:.2f} | GroupStats={t5-t4:.2f} | Stage2={t6-t5:.2f} | "
+        f"Write={t7-t6:.2f} | Total={t7-t0:.2f} | "
+        f"Cands={blk.stats['n_raw']:,}->{blk.stats['n_stage0']:,}->{n_s2:,} | Pairs={len(sel):,}"
+    )
+
+
+if __name__ == "__main__":
+    main()
+</file>
+
+<file path="requirements.txt">
+numpy==2.4.3
+scipy==1.17.1
+rapidfuzz==3.14.7
+lightgbm==4.7.0
+scikit-learn==1.9.1
+</file>
+
+<file path="RESULTS_V2.md">
+# Solvendo Problem A — V2 Optimization Report (V1 vs V2)
+
+## 1. V1 Diagnostic Findings (`diagnose_v1.py`)
+
+### Unblocked True Positives Breakdown (51 / 1,649)
+- `rebrand_no_date_no_addr`: **37** (completely different company names with no shared date and no shared street number)
+- `trunc_typo_abbrev`: **5**
+- `blank_name`: **4**
+- `rebrand_city_or_jur_year`: **3**
+- `rebrand_exact_date`: **2**
+
+### Per-Pass Blocking Ablation (V1)
+- `pass1_tfidf_k8_030`: 397,466 cands | 1,471 TPs | 6 unique TPs
+- `ft4_jur`: 631,443 cands | 1,090 TPs | **0 unique TPs** (removed in V2)
+- `phon_jur`: 711,091 cands | 1,464 TPs | 5 unique TPs
+- `nospace7`: 386,368 cands | 943 TPs | 2 unique TPs
+- `rarest_jur`: 559,267 cands | 1,376 TPs | 1 unique TP (tightened to cap 20 in V2)
+- `jur_yr_ft2`: 38,759 cands | 579 TPs | **0 unique TPs** (removed in V2)
+- `city_snum`: 40,302 cands | 321 TPs | 9 unique TPs
+- `city_yr`: 254,558 cands | 478 TPs | 10 unique TPs
+- `jur_date`: 12,255 cands | 412 TPs | 6 unique TPs
+- `city_date`: 6,847 cands | 317 TPs | 0 unique TPs
+
+### Feature Timing Profile (200k pairs extrapolated to 1.91M)
+- `JW(core)`: 0.08s (0.8s extrap)
+- `4x fuzz.*(core)`: 0.72s (6.8s extrap)
+- `2x DL(core, nospace)`: 0.80s (7.6s extrap)
+- `Token JW loops`: 0.45s (4.3s extrap)
+- `Address token_sort`: 0.06s (0.6s extrap)
+
+### Dotted Tokens & Sentinels
+- Top dotted tokens: `ltd.`, `pte.`, `llc.`, `co.`, `intl.`, `bros.`, `ltda.`, `inds.`, `corp.`, `ent.`, `inc.`, `engg.`, `elec.`, `pvt.`, `chem.`
+- Sentinels: `('incorporated', '-'): 152`, `('incorporated', 'n/a'): 127`
+
+---
+
+## 2. V1 vs V2 Comparison
+
+| Metric | V1 | V2 |
+|---|---|---|
+| Total Candidates (50k × 50k) | 1,907,776 (38.16/A) | **1,468,238 (29.36/A)** |
+| Blocking Recall (sample_key) | 1,598 / 1,649 (96.91%) | **1,600 / 1,649 (97.03%)** |
+| Stage-1 OOF (P / R / F1) | 0.9842 / 0.9448 / 0.9641 | **0.9893 / 0.9503 / 0.9694** |
+| Stage-2 OOF (P / R / F1) | 0.9844 / 0.9551 / 0.9695 | **0.9875 / 0.9563 / 0.9717** |
+| Stage-2 Optimal Threshold | 0.365 | 0.340 |
+| Bootstrap 95% CI (F1) | [0.9637, 0.9756] | **[0.9656, 0.9775]** |
+| False Positives (OOF) | 25 | **20** |
+| Inference Load+Norm | 2.71s | 3.41s |
+| Inference Blocking | 8.83s | 11.35s |
+| Inference Features | 31.88s | **21.59s** |
+| Inference Stage1+Group+Stage2 | 11.44s | 17.98s |
+| Inference Write | 0.03s | 0.03s |
+| **Total Inference Time (1 core)** | **54.90s** | **54.35s** |
+
+---
+
+## 3. Top 15 Stage-2 Features (Gain)
+
+1. `logit_p1`: 50538.7
+2. `p1_b_smooth_ratio`: 29433.9
+3. `p1_a_smooth_ratio`: 18167.5
+4. `p1_b_share`: 10224.1
+5. `p1_a_share`: 8408.4
+6. `p1`: 4143.7
+7. `logit_a_diff_max`: 1782.1
+8. `p1_b_diff_second`: 1062.2
+9. `logit_b_diff_max`: 325.9
+10. `p1_b_max`: 238.1
+11. `p1_a_max`: 234.1
+12. `p1_a_second_max`: 197.2
+13. `p1_b_rank`: 182.9
+14. `p1_b_second_max`: 108.8
+15. `p1_a_diff_second`: 102.2
+
+---
+
+## 4. Remaining Error Analysis (10 Representative FPs & 10 FNs)
+
+### False Positives (total FP=20)
+- `p1=0.981 p2=0.995` | `A025265 'Oriel Imports Fasteners Pte Ltd' [,,,2013]` vs `B004876 'Oriel Imports Fasteners Pte Ltd' [SG,Singapore,,]`
+- `p1=0.983 p2=0.990` | `A001905 'Hirayx Steel LTD' [GB,Birmingham,311 Works, Birmingham,09/01/1999]` vs `B048498 'HIRAYX STEEL LIMITED' [,,,]`
+- `p1=0.993 p2=0.985` | `A038658 'Pelell Intl. Fasteners INC' [SG,,,04/09/2016]` vs `B010385 'Pelell International Fasteners Inc' [SG,,,]`
+- `p1=0.881 p2=0.979` | `A049590 'Hirayx and Sons Steel Limited' [,Ahmedabad,,22/10/1999]` vs `B036925 'Bharavi Agro Limited' [IN,,335 Business Park, Ahmedabad,1999-10-22]`
+- `p1=0.334 p2=0.910` | `A042739 'Oriel International Technologies LTD' [IN,Bengaluru,133 Phase II, Bengaluru,25/11/2016]` vs `B026128 'QUINEEN GROUP PACKAGING LIMITED' [IN,,133 Phase II, Bengaluru,]`
+- `p1=0.501 p2=0.899` | `A047139 'Chandrika Agro Pte Limited' [SG,Singapore,,8 Feb 2011]` vs `B047095 'chandrika group ppolymers pte. ltd.' [SG,Singapore,41 Business Park, Singapore,]`
+- `p1=0.796 p2=0.852` | `A033312 'Fulcrum Industries Corp' [US,Phoenix,49 Business Park, Phoenix,]` vs `B015345 'Yoravi International Enterprises CORPORATION' [,Phoenix,49 Business Park, Phoenix,14 Nov 1954]`
+- `p1=0.126 p2=0.799` | `A013551 'Zephyr Exports Minerals BV' [NL,Rotterdam,284 Business Park, Rotterdam,07/05/2001]` vs `B018996 'Arard & Co Seeds B.V.' [NL,Rotterdam,284 Business Park, Rotterdam,]`
+- `p1=0.148 p2=0.798` | `A026124 'Kritioss Bearings G.m.b.H.' [DE,,163 Export Promotion Zone, Stuttgart,9 Jul 2012]` vs `B018911 'Tejasan National Solutions GmbH' [DE,Stuttgart,163 Export Promotion Zone, Stuttgart,]`
+- `p1=0.993 p2=0.792` | `A007525 'Varyer Pharmaceuticals Kabushiki Kaisha' [JP,,80 Chambers, Tokyo,]` vs `B034039 'ARYER PHARMA KK' [JP,Tokyo,,]`
+
+### False Negatives in Blocked (total blocked FN=23, unblocked=49)
+- `p1=0.000 p2=0.000` | `A001216 'Lintel Logistics Ltda' [BR,Sao Paulo,,]` vs `B046661 'Lintel Imports Infrastructure Ltda' [BR,,,1981]`
+- `p1=0.000 p2=0.000` | `A020485 'Arell  vOerseas Minerals LLC' [AE,Abu Dhabi,98 Industrial Estate, Abu Dhabi,]` vs `B035910 '' [AE,Abu Dhabi,,08/16/2014]`
+- `p1=0.000 p2=0.000` | `A026103 'Varuna Brothers Power PLC' [GB,,,1977-04-22]` vs `B023929 'Varan Group Holdings PLC' [GB,Birmingham,,]`
+- `p1=0.000 p2=0.000` | `A006289 'Kritiith  Overseas Pigments Pte Ltd' [SG,Singapore,,2016]` vs `B025145 'Haloss International Ceramics Pte Ltd' [SG,Singapore,,06/16/2016]`
+- `p1=0.000 p2=0.001` | `A022248 'Ulmuna Group Alloys Pte. Ltd.' [SG,Singapore,230 Export Promotion Zone, Singapore,05/03/2005]` vs `B030429 'Dhanavi Imporst Castings Pte. Ltd.' [SG,Singapore,,2005]`
+- `p1=0.001 p2=0.002` | `A028737 'Lakshmi Industries Pte. Ltd.' [,Singapore,,]` vs `B047041 'Lakshmi nds Pte Ltd' [SG,Singapore,,]`
+- `p1=0.001 p2=0.002` | `A041870 'Bharara & Sons Glass L.L.C.' [AE,Dubai,,1977]` vs `B047618 'XANOSS UNITED CAPITAL LLC.' [AE,Dubai,,19/06/1977]`
+- `p1=0.003 p2=0.003` | `A007784 'Arura  Imports Finance Private Limited' [IN,,106 Export Promotion Zone, Bengaluru,08/18/2015]` vs `B045751 'Shantavi Solutions Pvt. Ltd.' [IN,Bengaluru,,2015]`
+- `p1=0.021 p2=0.006` | `A042021 'Corith United Glass Pte. Ltd.' [SG,,109 Works, Singapore,1979-04-25]` vs `B039610 'Hiraith Brothers Technologies PTE. LTD.' [SG,Singapore,109 Works, Singapore,04/25/1979]`
+- `p1=0.001 p2=0.011` | `A001335 'Faluna Brothers Electronics NV' [NL,Utrecht,,1959]` vs `B033798 'Ember & Co Capital N.V.' [NL,Utrecht,92 Works, Utrecht,1959-06-24]`
+
+---
+
+## 5. Format Check & Multiplicity Distribution
+
+```text
+OK: solvendo-problem-a\matches.csv is well-formed — 31,332 unique pairs.
+```
+
+| Matches per A-record | Predicted (`matches.csv`, 50,000 A-records) | Ground Truth (`sample_key.csv`, 2,500 A-records) |
+|---|---|---|
+| 0 matches | 19,937 (39.87%) | 920 (36.80%) |
+| 1 match | 28,819 (57.64%) | 1,514 (60.56%) |
+| 2 matches | 1,219 (2.44%) | 63 (2.52%) |
+| 3+ matches | 25 (0.05%) | 3 (0.12%) |
+</file>
+
+<file path="RESULTS_V3.md">
+# Solvendo Problem A — V3 Speed Optimization Report (V2 vs V3)
+
+## 1. V2 vs V3 Comparison
+
+| Metric | V2 | V3 |
+|---|---|---|
+| Raw Blocked Candidates | 1,468,238 (29.36/A) | **1,190,338 (23.81/A)** |
+| Stage-0 Surviving Candidates | — | **1,077,906 (21.56/A)** |
+| Stage-2 Scored Candidates (`p1 >= 0.005`) | 1,468,238 | **41,430** |
+| Blocking Recall (`sample_key.csv`) | 1,600 / 1,649 (97.03%) | 1,596 / 1,649 (96.79%) |
+| Stage-0 Recall (`sample_key.csv`) | — | 1,595 / 1,649 (96.73%, -1 TP) |
+| Stage-1 OOF (P / R / F1) | 0.9893 / 0.9503 / 0.9694 | 0.9843 / 0.9497 / 0.9667 (`tau=0.275`) |
+| Stage-2 OOF (P / R / F1) | 0.9875 / 0.9563 / 0.9717 | **0.9899 / 0.9521 / 0.9706** (`tau=0.405`) |
+| Stage-2 Bootstrap 95% CI (F1) | [0.9656, 0.9775] | **[0.9648, 0.9768]** |
+| False Positives (OOF) | 20 | **16** |
+| Inference `Load+Norm` | 3.41s | 3.34s |
+| Inference `Blocking` | 11.35s | **9.09s** |
+| Inference `Stage0` | — | **0.94s** |
+| Inference `Features` | 21.59s | **13.45s** |
+| Inference `Stage1` + `GroupStats` + `Stage2` | 17.98s | **3.85s** (`3.06s` + `0.58s` + `0.21s`) |
+| Inference `Write` | 0.03s | 0.03s |
+| **Total Inference Time (1 core, local)** | **54.35s** | **30.77s** |
+
+---
+
+## 2. Format Check & Multiplicity Distribution
+
+```text
+OK: solvendo-problem-a\matches.csv is well-formed — 31,287 unique pairs.
+```
+
+| Matches per A-record | Predicted (`matches.csv`, 50,000 A-records) | Ground Truth (`sample_key.csv`, 2,500 A-records) |
+|---|---|---|
+| 0 matches | 19,937 (39.87%) | 920 (36.80%) |
+| 1 match | 28,863 (57.73%) | 1,514 (60.56%) |
+| 2 matches | 1,176 (2.35%) | 63 (2.52%) |
+| 3+ matches | 24 (0.05%) | 3 (0.12%) |
+</file>
+
+<file path="RESULTS.md">
+# Solvendo Problem A — Pipeline Outputs & Benchmark Summary
+
+## 1. Repository & Model Files (`solvendo-problem-a/`)
+
+- `run.sh`: POSIX bash entrypoint (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1`, `LOKY_MAX_CPU_COUNT=1`; LF line endings).
+- `SETUP.md`: Clean-Linux / offline wheel installation and execution instructions.
+- `requirements.txt`: Pinned dependencies (`numpy==2.4.3`, `scipy==1.17.1`, `rapidfuzz==3.14.7`, `lightgbm==4.7.0`, `scikit-learn==1.9.1`).
+- `eda.py`: Phase 1 full-dataset EDA script.
+- `train.py`: Offline 5-fold `GroupKFold` training, threshold optimization, bootstrap CI, error analysis, and model export.
+- `predict.py`: Single-core inference entrypoint (no `pandas`).
+- `src/normalize.py`: Field repair, dynamic city-abbreviation & jurisdiction inference, legal suffix parsing, date parsing.
+- `src/blocking.py`: Multi-pass vectorized candidate generation (char TF-IDF + inverted indices).
+- `src/features.py`: 31 pairwise string, soft-IDF token, and structured-alignment features.
+- `src/modeling.py`: Two-stage LightGBM + vectorized NumPy A-side & B-side competition features.
+- `model/stage1.lgb`, `model/stage2.lgb`, `model/meta.json`: Trained models, feature names, optimal F1 threshold (`0.365`), and CV metrics.
+- `matches.csv`: Generated output (`31,612` unique pairs, headerless UTF-8, verified by `check_format.py`).
+
+---
+
+## 2. Phase 1: Full-Dataset EDA (`python eda.py`)
+
+```text
+========================================================================
+1. ROW COUNTS
+========================================================================
+register_a.csv : 50,000
+register_b.csv : 50,000
+sample_key.csv : 2,569
+
+========================================================================
+2. SAMPLE_KEY MULTIPLICITY
+========================================================================
+Unique a_record_id in sample_key: 2,500
+Total positive (a, b) pairs     : 1,649
+  A-records with 0 matches: 920
+  A-records with 1 matches: 1,514
+  A-records with 2 matches: 63
+  A-records with 3+ matches: 3
+Unique b_record_id matched      : 1,647
+B-record multiplicity dist      : {1: 1645, 2: 2}
+
+========================================================================
+3. MISSINGNESS RATES PER COLUMN
+========================================================================
+  record_id     : A= 0.00% missing | B= 0.00% missing
+  name          : A= 0.63% missing | B= 0.65% missing
+  jurisdiction  : A= 8.29% missing | B= 8.15% missing
+  city          : A=22.23% missing | B=22.23% missing
+  address_line  : A=54.78% missing | B=55.02% missing
+  incorporated  : A=37.80% missing | B=37.64% missing
+  registry_ref  : A=71.87% missing | B=72.28% missing
+
+========================================================================
+4. CORRUPTION FREQUENCIES ON TRUE POSITIVES
+========================================================================
+Total TP pairs: 1649
+Swapped city/addr in A: 1 (0.06%), in B: 4 (0.24%)
+Jurisdiction: match=1405 (85.20%), mismatch=0 (0.00%), one_missing=231 (14.01%), both_missing=13 (0.79%)
+Date: exact=298 (18.07%), slash_ambig_match=119 (7.22%), year_only=210 (12.73%), md_conflict=0 (0.00%), year_conflict=2 (0.12%), missing=1020 (61.86%)
+
+Date format inventory (A): {'EMPTY': 18900, 'DD/MM/YYYY_or_MM/DD/YYYY': 12305, 'YYYY-MM-DD': 6246, 'YYYY': 6219, 'D_Mon_YYYY': 6203, 'OTHER(-)': 76, 'OTHER(N/A)': 51}
+Date format inventory (B): {'EMPTY': 18819, 'DD/MM/YYYY_or_MM/DD/YYYY': 12447, 'YYYY-MM-DD': 6242, 'YYYY': 6189, 'D_Mon_YYYY': 6151, 'OTHER(N/A)': 76, 'OTHER(-)': 76}
+
+Name Levenshtein sim: min=0.000, p01=0.217, p05=0.448, p50=0.933
+Name JaroWinkler sim: min=0.000, p01=0.577, p05=0.709, p50=0.982
+```
+
+---
+
+## 3. Training & 5-Fold GroupKFold CV (`python -u train.py`)
+
+```text
+[1/6] Load + Normalize: 2.74s
+[2/6] Blocking: 9.20s | total_cands=1,907,776 | avg_per_a=38.16
+      Blocking recall on sample_key: 1598/1649 (96.91%)
+[3/6] Feature extraction (1,907,776 x 31): 43.78s
+      Labeled candidate pairs: 95,855 (positives: 1,598)
+      Stage-1 Fold 0: best_iter=132
+      Stage-1 Fold 1: best_iter=154
+      Stage-1 Fold 2: best_iter=140
+      Stage-1 Fold 3: best_iter=132
+      Stage-1 Fold 4: best_iter=232
+[4/6] Stage-1 5-fold CV done in 48.11s (mean best_iter=158.0)
+      Stage-2 Fold 0: best_iter=173
+      Stage-2 Fold 1: best_iter=236
+      Stage-2 Fold 2: best_iter=150
+      Stage-2 Fold 3: best_iter=174
+      Stage-2 Fold 4: best_iter=144
+[5/6] Stage-2 5-fold CV done in 6.72s (mean best_iter=175.4)
+
+========================================================================
+END-TO-END OOF EVALUATION (Recall denominator = all 1,649 GT positives)
+========================================================================
+Stage-1 OOF (tau=0.365): P=0.9842, R=0.9448, F1=0.9641
+Stage-2 OOF (tau=0.365): P=0.9844, R=0.9551, F1=0.9695
+Bootstrap 95% CI (Stage-2): P=[0.9783, 0.9901], R=[0.9454, 0.9655], F1=[0.9637, 0.9756]
+[6/6] Saved models to model/
+
+========================================================================
+TOP 15 FEATURES (Stage-2 Gain)
+========================================================================
+  p1                          :     108617.9
+  p1_a_ratio_max              :      13940.0
+  p1_b_ratio_max              :       9398.9
+  p1_b_max                    :        585.9
+  p1_b_diff_second            :        576.3
+  p1_a_max                    :        273.2
+  p1_a_diff_max               :        224.1
+  p1_a_diff_second            :        208.2
+  p1_b_diff_max               :        181.0
+  p1_b_second_max             :        128.1
+  p1_b_rank                   :        105.6
+  core_jw                     :         88.9
+  p1_a_second_max             :         79.4
+  p1_a_cnt_gt_05              :         54.3
+  core_ratio                  :         51.7
+
+========================================================================
+ERROR ANALYSIS: 15 REPRESENTATIVE FALSE POSITIVES (total FP=25)
+========================================================================
+  p1=0.978 p2=0.995 | A: A025265 'Oriel Imports Fasteners Pte Ltd' [,,,2013]
+                      | B: B004876 'Oriel Imports Fasteners Pte Ltd' [SG,Singapore,,]
+  p1=0.992 p2=0.986 | A: A038658 'Pelell Intl. Fasteners INC' [SG,,,04/09/2016]
+                      | B: B010385 'Pelell International Fasteners Inc' [SG,,,]
+  p1=0.493 p2=0.975 | A: A016188 'Shantura Brothers Ceramics Pte Ltd' [SG,Singapore,216 Export Promotion Zone, Singapore,]
+                      | B: B030829 'Shantura Brothers Chemicals Pte Ltd' [,Singapore,,09/16/1961]
+  p1=0.965 p2=0.942 | A: A001905 'Hirayx Steel LTD' [GB,Birmingham,311 Works, Birmingham,09/01/1999]
+                      | B: B048498 'HIRAYX STEEL LIMITED' [,,,]
+  p1=0.689 p2=0.935 | A: A036138 'Rafter Exports Resins Ltda' [BR,Sao Paulo,,02/02/1987]
+                      | B: B026185 'Chitzon Finance Ltda' [BR,Sao Paulo,,02/02/1987]
+  p1=0.147 p2=0.922 | A: A045836 'Gautesh Global Power Pte Limited' [SG,Singapore,21 Tower, Singapore,]
+                      | B: B036658 'Varind Exports Resins Pte Ltd' [SG,,21 Tower, Singapore,06/25/1981]
+  p1=0.939 p2=0.918 | A: A013308 'Xanzon International Minerals B.V' [NL,ROT,,07/24/1988]
+                      | B: B033963 'Xanzon Internatio' [NL,Rotterdam,106 Phase II, Rotterdam,]
+  p1=0.235 p2=0.883 | A: A049590 'Hirayx and Sons Steel Limited' [,Ahmedabad,,22/10/1999]
+                      | B: B036925 'Bharavi Agro Limited' [IN,,335 Business Park, Ahmedabad,1999-10-22]
+  p1=0.144 p2=0.870 | A: A016009 'ravell united systems ltd' [GB,,,]
+                      | B: B036469 'Ravell United P' [GB,Birmingham,,]
+  p1=0.229 p2=0.856 | A: A038144 'Peleen & Co Holdings PTE LTD' [SG,Singapore,,]
+                      | B: B000459 'Beleen & Co Holdings Pte. Ltd.' [SG,,,2024]
+  p1=0.989 p2=0.746 | A: A032522 'Joross International Bearings Limited' [GB,Manchester,,1968]
+                      | B: B026145 'Joross Intl. Bearings Ltd.' [GB,,,]
+  p1=0.989 p2=0.720 | A: A023716 'praszon  group alloys sa' [BR,,,2004]
+                      | B: B032610 'PRASZON GROUP ALLOYS S.A' [BR,,,]
+  p1=0.021 p2=0.716 | A: A016987 'Shantoda Finance PLC' [GB,Leeds,,1957]
+                      | B: B048315 '' [GB,Leeds,,27/10/1957]
+  p1=0.694 p2=0.714 | A: A003110 'Yarrow Allied Marine Pte Ltd' [SG,Singapore,,1970-12-24]
+                      | B: B027439 'Kritiwan and Sons Minerals Pte. Ltd.' [SG,Singapore,88 Trade Centre, Singapore,12/24/1970]
+  p1=0.045 p2=0.633 | A: A001936 'Prasika Exports Solutions KK' [,,,1990-07-03]
+                      | B: B031431 'Prasesh & Co Technologies KK' [JP,,,03/07/1990]
+
+========================================================================
+ERROR ANALYSIS: 15 REPRESENTATIVE FALSE NEGATIVES IN BLOCKED (total blocked FN=23, unblocked=51)
+========================================================================
+  p1=0.000 p2=0.000 | A: A001216 'Lintel Logistics Ltda' [BR,Sao Paulo,,]
+                      | B: B046661 'Lintel Imports Infrastructure Ltda' [BR,,,1981]
+  p1=0.000 p2=0.000 | A: A026103 'Varuna Brothers Power PLC' [GB,,,1977-04-22]
+                      | B: B023929 'Varan Group Holdings PLC' [GB,Birmingham,,]
+  p1=0.001 p2=0.000 | A: A006289 'Kritiith  Overseas Pigments Pte Ltd' [SG,Singapore,,2016]
+                      | B: B025145 'Haloss International Ceramics Pte Ltd' [SG,Singapore,,06/16/2016]
+  p1=0.001 p2=0.001 | A: A028737 'Lakshmi Industries Pte. Ltd.' [,Singapore,,]
+                      | B: B047041 'Lakshmi nds Pte Ltd' [SG,Singapore,,]
+  p1=0.005 p2=0.001 | A: A022248 'Ulmuna Group Alloys Pte. Ltd.' [SG,Singapore,230 Export Promotion Zone, Singapore,05/03/2005]
+                      | B: B030429 'Dhanavi Imporst Castings Pte. Ltd.' [SG,Singapore,,2005]
+  p1=0.001 p2=0.002 | A: A007784 'Arura  Imports Finance Private Limited' [IN,,106 Export Promotion Zone, Bengaluru,08/18/2015]
+                      | B: B045751 'Shantavi Solutions Pvt. Ltd.' [IN,Bengaluru,,2015]
+  p1=0.003 p2=0.002 | A: A041870 'Bharara & Sons Glass L.L.C.' [AE,Dubai,,1977]
+                      | B: B047618 'XANOSS UNITED CAPITAL LLC.' [AE,Dubai,,19/06/1977]
+  p1=0.103 p2=0.004 | A: A025020 'Crescent Finance SARL' [FR,Lyon,,27/05/2013]
+                      | B: B046403 'YORZON GROUP ENGINEERING SARL' [FR,Lyon,,2013-05-27]
+  p1=0.001 p2=0.004 | A: A034837 'Eriorn International Packaging KK' [JP,Fukuoka,,2000]
+                      | B: B047384 'wenzon international chemicals kk' [JP,Fukuoka,,2000-06-01]
+  p1=0.042 p2=0.005 | A: A033550 'Dhanesh Imports Chemicals GmbH' [DE,Berlin,390 Trade Centre, Berlin,2004]
+                      | B: B010738 'Yasheen Motors GmbH' [DE,Berlin,390 Trade Centre, Berlin,19 Jun 2004]
+  p1=0.001 p2=0.005 | A: A001335 'Faluna Brothers Electronics NV' [NL,Utrecht,,1959]
+                      | B: B033798 'Ember & Co Capital N.V.' [NL,Utrecht,92 Works, Utrecht,1959-06-24]
+  p1=0.006 p2=0.026 | A: A015765 'Joross Global Fisheries Limited' [GB,Birmingham,,1962-10-07]
+                      | B: B037375 '' [GB,Birmingham,148 Compound, Birmingham,1962]
+  p1=0.002 p2=0.028 | A: A046696 'Bharan Granite Private Limited' [,Hyderabad,,2006]
+                      | B: B006954 'Quineen United Elec. Private Limited' [IN,Hyderabad,,06/20/2006]
+  p1=0.002 p2=0.028 | A: A020924 'Sanjivani Overseas Fasteners SA' [FR,PAR,,1977]
+                      | B: B023368 'Northgate United Alloys SA' [FR,Paris,23 Works, Paris,1977-12-18]
+  p1=0.019 p2=0.041 | A: A014385 'Chitust Group Glass LLC' [US,New York,234 Tower, New York,]
+                      | B: B018739 'Pinnacle Global Logistics LLC.' [US,234 Tower, New York,,15 Sep 1979]
+```
+
+---
+
+## 4. Single-Core Inference, Format Check, and Multiplicity (`predict.py` + `check_format.py`)
+
+```text
+Timing (s): Load+Norm=2.71 | Blocking=8.83 | Features=31.88 | Stage1+Group+Stage2=11.44 | Write=0.03 | Total=54.90 | Pairs=31,612
+OK: matches.csv is well-formed — 31,612 unique pairs.
+```
+
+Multiplicity distribution comparison:
+
+| Matches per A-record | Predicted (`matches.csv`, 50,000 A-records) | Ground Truth (`sample_key.csv`, 2,500 A-records) |
+|---|---|---|
+| 0 matches | 19,659 (39.32%) | 920 (36.80%) |
+| 1 match | 29,098 (58.20%) | 1,514 (60.56%) |
+| 2 matches | 1,215 (2.43%) | 63 (2.52%) |
+| 3+ matches | 28 (0.06%) | 3 (0.12%) |
+</file>
+
+<file path="run.sh">
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$#" -ne 3 ]; then
+    echo "Usage: $0 <register_a.csv> <register_b.csv> <matches.csv>" >&2
+    exit 2
+fi
+
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export LOKY_MAX_CPU_COUNT=1
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "${SCRIPT_DIR}/predict.py" "$1" "$2" "$3"
+</file>
+
+<file path="RUNTIME_COMPARISON.md">
+# Runtime Comparison — Solvendo Problem A (Single-Core Inference)
+
+Comparing single-core (`OMP_NUM_THREADS=1`, `taskset -c 0` on Linux) end-to-end inference performance (`./run.sh register_a.csv register_b.csv matches.csv`) across environments for **V2** and **V3 (Optimized)**.
+
+---
+
+## V2 vs. V3 Speedup Summary
+
+| Environment | CPU Specs | V2 Total (Script) | V3 Total (Script) | V3 Wall (`real`) | Speedup (V2 → V3) | V3 vs Local |
+|---|---|---:|---:|---:|---:|---:|
+| **Local System** | Local host (1-core env vars) | 54.35s | **30.77s** | — | **1.77× faster** (-43.4%) | **1.00×** |
+| **Google Colab (Free CPU)** | `AMD EPYC 7B12` (2 vCPUs, 2 threads/core) | 75.03s | **47.52s** | 49.211s (`0m49.211s`) | **1.58× faster** (-36.7%) | **1.54×** |
+| **GitHub Codespaces (Free 2-Core)** | `AMD EPYC 7763 64-Core Processor` (2 vCPUs, 2 threads/core) | 82.31s | **48.43s** | 50.315s (`0m50.315s`) | **1.70× faster** (-41.2%) | **1.57×** |
+| **Google Cloud Shell** | `Intel(R) Xeon(R) CPU @ 2.20GHz` (2 vCPUs, 2 threads/core, Python 3.12.3) | 168.53s | **74.63s** | 76.974s (`1m16.974s`) | **2.26× faster** (-55.7%) | **2.43×** |
+
+---
+
+## V3 Stage Breakdown
+
+Candidate funnel across all environments: `1,190,338 -> 1,077,906 -> 41,430` | Output: **31,287** unique pairs.
+
+| Environment | Load+Norm | Blocking | Stage0 | Features | Stage1 | GroupStats | Stage2 | Write | Script Total | Wall (`real`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Local System (from `RESULTS_V3.md`)** | 3.34s | 9.09s | 0.94s | 13.45s | 3.06s | 0.58s | 0.21s | 0.03s | **30.77s** | — |
+| **Google Colab (Free CPU)** | 5.53s | 14.91s | 1.48s | 20.92s | 3.72s | 0.61s | 0.26s | 0.03s | **47.52s** | 49.211s |
+| **GitHub Codespaces (Free 2-Core)** | 4.83s | 14.12s | 1.41s | 23.22s | 3.87s | 0.63s | 0.26s | 0.03s | **48.43s** | 50.315s |
+| **Google Cloud Shell** | 7.18s | 22.48s | 2.35s | 34.10s | 6.85s | 1.02s | 0.49s | 0.06s | **74.63s** | 76.974s |
+
+### V3 Key Takeaways
+1. **Deterministic Output:** Every environment produced the exact same candidate funnel (`1,190,338 -> 1,077,906 -> 41,430`) and **31,287** unique pairs.
+2. **Sub-50s on Colab & Codespaces:** Both EPYC cloud vCPUs dropped under **50s** wall time (`49.2s` and `50.3s`), even faster than the V2 local baseline (`54.35s`).
+3. **Biggest Win on Weakest Hardware (Cloud Shell):** Cloud Shell's `Intel Xeon @ 2.20GHz` saw the largest relative gain (**2.26× faster**, `168.53s → 74.63s`), driven by `Features` (`87.60s → 34.10s`) and `Stage1+Group+Stage2` (`41.66s → 8.36s`).
+
+---
+
+## V2 Stage Breakdown (Baseline)
+
+| Environment | CPU Specs | Load+Norm | Blocking | Features | Stage1+Group+Stage2 | Write | Script Total | Wall (`real`) | Pairs | Relative vs Local |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Local System (from `RESULTS_V2.md`)** | Local host (1-core env vars) | 3.41s | 11.35s | 21.59s | 17.98s | 0.03s | **54.35s** | — | — | **1.00×** |
+| **Google Colab (Free CPU)** | `AMD EPYC 7B12` (2 vCPUs, 2 threads/core) | 4.43s | 16.21s | 30.19s | 24.18s | 0.03s | **75.03s** | 76.513s (`1m16.513s`) | 31,332 | **1.38×** |
+| **GitHub Codespaces (Free 2-Core)** | `AMD EPYC 7763 64-Core Processor` (2 vCPUs, 2 threads/core) | 5.00s | 16.15s | 36.34s | 24.79s | 0.03s | **82.31s** | 84.604s (`1m24.604s`) | 31,332 | **1.51×** |
+| **Google Cloud Shell** | `Intel(R) Xeon(R) CPU @ 2.20GHz` (2 vCPUs, 2 threads/core, Python 3.12.3) | 6.53s | 32.65s | 87.60s | 41.66s | 0.09s | **168.53s** | 170.628s (`2m50.628s`) | 31,332 | **3.10×** |
+
+---
+
+## Detailed Logs
+
+### V3 (2026-12-05)
+- **Local System (`RESULTS_V3.md`):** `Load+Norm=3.34s | Blocking=9.09s | Stage0=0.94s | Features=13.45s | Stage1=3.06s | GroupStats=0.58s | Stage2=0.21s | Write=0.03s | Total=30.77s`
+- **Google Colab:** `Timing (s): Load+Norm=5.53 | Blocking=14.91 | Stage0=1.48 | Features=20.92 | Stage1=3.72 | GroupStats=0.61 | Stage2=0.26 | Write=0.03 | Total=47.52 | Cands=1,190,338->1,077,906->41,430 | Pairs=31,287` (`real 0m49.211s | user 0m48.313s | sys 0m0.655s`), `OK: matches.csv is well-formed — 31,287 unique pairs.`
+- **GitHub Codespaces:** `Timing (s): Load+Norm=4.83 | Blocking=14.12 | Stage0=1.41 | Features=23.22 | Stage1=3.87 | GroupStats=0.63 | Stage2=0.26 | Write=0.03 | Total=48.43 | Cands=1,190,338->1,077,906->41,430 | Pairs=31,287` (`real 0m50.315s | user 0m47.802s | sys 0m1.612s`)
+- **Google Cloud Shell:** `Timing (s): Load+Norm=7.18 | Blocking=22.48 | Stage0=2.35 | Features=34.10 | Stage1=6.85 | GroupStats=1.02 | Stage2=0.49 | Write=0.06 | Total=74.63 | Cands=1,190,338->1,077,906->41,430 | Pairs=31,287` (`real 1m16.974s | user 1m14.660s | sys 0m2.183s`)
+
+### V2 (2026-12-05)
+- **Local System (`RESULTS_V2.md`):** `Load+Norm=3.41s | Blocking=11.35s | Features=21.59s | Stage1+Group+Stage2=17.98s | Write=0.03s | Total=54.35s`
+- **Google Colab:** `Timing (s): Load+Norm=4.43 | Blocking=16.21 | Features=30.19 | Stage1+Group+Stage2=24.18 | Write=0.03 | Total=75.03 | Pairs=31,332` (`real 1m16.513s | user 1m15.506s | sys 0m0.672s`), `OK: matches.csv is well-formed — 31,332 unique pairs.`
+- **GitHub Codespaces:** `Timing (s): Load+Norm=5.00 | Blocking=16.15 | Features=36.34 | Stage1+Group+Stage2=24.79 | Write=0.03 | Total=82.31 | Pairs=31,332` (`real 1m24.604s | user 1m20.598s | sys 0m1.813s`)
+- **Google Cloud Shell:** `Timing (s): Load+Norm=6.53 | Blocking=32.65 | Features=87.60 | Stage1+Group+Stage2=41.66 | Write=0.09 | Total=168.53 | Pairs=31,332` (`real 2m50.628s | user 2m35.496s | sys 0m2.636s`)
+</file>
+
+<file path="SETUP.md">
+# Setup & Offline Execution Guide — Solvendo Problem A (The Reconciler)
+
+## 1. Environment Requirements
+- Python 3.10+ (tested on Python 3.13)
+- Pre-installed or offline-cached wheels for:
+  - `numpy`
+  - `scipy`
+  - `rapidfuzz`
+  - `lightgbm`
+  - `scikit-learn`
+
+## 2. Offline / Clean-Linux Installation
+
+### Option A: Download wheels on a connected machine, install offline on target Linux
+On a machine with internet access (matching target Linux architecture, e.g., `x86_64` / `manylinux_2_17_x86_64`):
+```bash
+mkdir -p wheels
+pip download -r requirements.txt -d wheels
+```
+
+Copy the repository (including `wheels/` and `model/`) to the offline Linux machine, then run:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --no-index --find-links=wheels -r requirements.txt
+chmod +x run.sh
+```
+
+### Option B: Standard online install (when network is available)
+```bash
+pip install -r requirements.txt
+chmod +x run.sh
+```
+
+## 3. Running Inference (Single-Core)
+`run.sh` enforces single-core execution (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1`, `LOKY_MAX_CPU_COUNT=1`) and invokes `predict.py` with `n_jobs=1` / `num_threads=1`:
+
+```bash
+./run.sh register_a.csv register_b.csv matches.csv
+```
+
+Or pinned explicitly to CPU core 0 on Linux:
+```bash
+taskset -c 0 ./run.sh register_a.csv register_b.csv matches.csv
+```
+
+## 4. Validating Output Format
+```bash
+python3 check_format.py matches.csv
+```
+Expected output: `OK: matches.csv is well-formed — <N> unique pairs.`
+
+## 5. Retraining (Optional)
+```bash
+python3 eda.py
+python3 train.py
+```
+`train.py` runs 5-fold `GroupKFold` CV (grouped by `a_record_id`), tunes the optimal end-to-end F1 threshold, and writes `model/stage1.lgb`, `model/stage2.lgb`, and `model/meta.json`.
+</file>
+
+<file path="train.py">
+#!/usr/bin/env python3
+"""Offline training, 5-fold GroupKFold CV, bootstrap CI, error analysis, and model saving."""
+from __future__ import annotations
+
+import os
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "LOKY_MAX_CPU_COUNT"):
+    os.environ[_var] = "1"
+
+import csv
+import json
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import lightgbm as lgb
+import numpy as np
+from sklearn.model_selection import GroupKFold
+
+BASE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE_DIR))
+
+from src.blocking import generate_candidates
+from src.features import FEATURE_NAMES, extract_pairwise_features
+from src.modeling import (
+    COMP_FEATURE_NAMES,
+    STAGE2_FEATURE_NAMES,
+    compute_competition_features,
+    stage1_params,
+    stage2_params,
+)
+from src.normalize import load_and_normalize_pair
+
+
+def _find_best_f1(probs: np.ndarray, y: np.ndarray, total_gt_pos: int):
+    best_tau = 0.5
+    best_f1 = -1.0
+    best_p = 0.0
+    best_r = 0.0
+    for tau in np.linspace(0.05, 0.95, 181):
+        pred = probs >= tau
+        tp = int(np.sum(pred & (y == 1)))
+        fp = int(np.sum(pred & (y == 0)))
+        prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        rec = tp / total_gt_pos if total_gt_pos > 0 else 0.0
+        f1 = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
+        if f1 > best_f1:
+            best_f1 = f1
+            best_tau = float(tau)
+            best_p = prec
+            best_r = rec
+    return best_tau, best_p, best_r, best_f1
+
+
+def _bootstrap_ci(
+    probs: np.ndarray,
+    y: np.ndarray,
+    a_idx_labeled: np.ndarray,
+    labeled_a_ids: np.ndarray,
+    gt_counts_by_a: dict[int, int],
+    tau: float,
+    n_boot: int = 1000,
+    seed: int = 42,
+):
+    rng = np.random.default_rng(seed)
+    pred = probs >= tau
+
+    # Pre-aggregate TP, FP, and GT per labeled A-record
+    a_to_pos = {int(aid): idx for idx, aid in enumerate(labeled_a_ids)}
+    n_a = len(labeled_a_ids)
+    tp_per_a = np.zeros(n_a, dtype=np.float64)
+    fp_per_a = np.zeros(n_a, dtype=np.float64)
+    gt_per_a = np.zeros(n_a, dtype=np.float64)
+
+    for idx, aid in enumerate(labeled_a_ids):
+        gt_per_a[idx] = gt_counts_by_a.get(int(aid), 0)
+
+    is_tp = pred & (y == 1)
+    is_fp = pred & (y == 0)
+    for i in range(len(a_idx_labeled)):
+        pos = a_to_pos[int(a_idx_labeled[i])]
+        if is_tp[i]:
+            tp_per_a[pos] += 1.0
+        elif is_fp[i]:
+            fp_per_a[pos] += 1.0
+
+    precs = np.empty(n_boot, dtype=np.float64)
+    recs = np.empty(n_boot, dtype=np.float64)
+    f1s = np.empty(n_boot, dtype=np.float64)
+
+    for b in range(n_boot):
+        samp = rng.integers(0, n_a, size=n_a)
+        tp_s = tp_per_a[samp].sum()
+        fp_s = fp_per_a[samp].sum()
+        gt_s = gt_per_a[samp].sum()
+        p = tp_s / (tp_s + fp_s) if (tp_s + fp_s) > 0 else 0.0
+        r = tp_s / gt_s if gt_s > 0 else 0.0
+        f = 2 * p * r / (p + r) if (p + r) > 0 else 0.0
+        precs[b] = p
+        recs[b] = r
+        f1s[b] = f
+
+    return {
+        "precision_ci": (float(np.percentile(precs, 2.5)), float(np.percentile(precs, 97.5))),
+        "recall_ci": (float(np.percentile(recs, 2.5)), float(np.percentile(recs, 97.5))),
+        "f1_ci": (float(np.percentile(f1s, 2.5)), float(np.percentile(f1s, 97.5))),
+    }
+
+
+def main():
+    t_start = time.perf_counter()
+    reg_a, reg_b = load_and_normalize_pair(
+        str(BASE_DIR / "register_a.csv"),
+        str(BASE_DIR / "register_b.csv"),
+        keep_raw=True,
+    )
+    t_norm = time.perf_counter()
+    print(f"[1/6] Load + Normalize: {t_norm - t_start:.2f}s")
+
+    blk = generate_candidates(reg_a, reg_b)
+    print(f"[2/6] Blocking: {blk.stats['blocking_time_s']:.2f}s (raw={blk.stats['n_raw']:,}) | "
+          f"Stage0: {blk.stats['stage0_time_s']:.2f}s (survivors={blk.stats['n_stage0']:,}, avg={blk.stats['avg_stage0_per_a']:.2f})")
+
+    # Load ground truth
+    a_map = {rid: i for i, rid in enumerate(reg_a.record_ids)}
+    b_map = {rid: i for i, rid in enumerate(reg_b.record_ids)}
+
+    labeled_a_set = set()
+    gt_pairs_packed = set()
+    gt_counts_by_a = defaultdict(int)
+    with open(BASE_DIR / "sample_key.csv", newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            aid_s = r["a_record_id"].strip()
+            bid_s = r["b_record_id"].strip()
+            ai = a_map[aid_s]
+            labeled_a_set.add(ai)
+            if bid_s:
+                bi = b_map[bid_s]
+                gt_pairs_packed.add((ai << 32) | bi)
+                gt_counts_by_a[ai] += 1
+
+    total_gt_pos = len(gt_pairs_packed)
+    raw_packed = (blk.raw_a_idx.astype(np.int64) << 32) | blk.raw_b_idx.astype(np.int64)
+    raw_tp = sum(1 for p in raw_packed.tolist() if int(p) in gt_pairs_packed)
+    cand_packed = (blk.a_idx.astype(np.int64) << 32) | blk.b_idx.astype(np.int64)
+    in_gt = np.array([int(p) in gt_pairs_packed for p in cand_packed.tolist()], dtype=np.int8)
+    blocked_tp = int(in_gt.sum())
+    print(f"      Blocking recall: {raw_tp}/{total_gt_pos} ({raw_tp / total_gt_pos * 100:.2f}%) | "
+          f"Stage0 recall: {blocked_tp}/{total_gt_pos} ({blocked_tp / total_gt_pos * 100:.2f}%)")
+
+    t_f0 = time.perf_counter()
+    X_all = extract_pairwise_features(reg_a, reg_b, blk)
+    t_f1 = time.perf_counter()
+    print(f"[3/6] Feature extraction ({X_all.shape[0]:,} x {X_all.shape[1]}): {t_f1 - t_f0:.2f}s")
+
+    # Subset to labeled A-records
+    labeled_mask = np.array([int(ai) in labeled_a_set for ai in blk.a_idx.tolist()], dtype=bool)
+    labeled_all_indices = np.flatnonzero(labeled_mask)
+    X_lab = X_all[labeled_all_indices]
+    y_lab = in_gt[labeled_all_indices].astype(np.float32)
+    a_lab = blk.a_idx[labeled_all_indices]
+    print(f"      Labeled candidate pairs: {len(y_lab):,} (positives: {int(y_lab.sum()):,})")
+
+    # 5-fold GroupKFold Stage 1 (computing b-side competition features over ALL 50k x 50k candidates)
+    gkf = GroupKFold(n_splits=5)
+    oof_p1 = np.zeros(len(y_lab), dtype=np.float32)
+    oof_comp = np.zeros((len(y_lab), len(COMP_FEATURE_NAMES)), dtype=np.float32)
+    s1_best_iters = []
+    p1_params = stage1_params()
+
+    t_s1 = time.perf_counter()
+    for fold, (tr_idx, va_idx) in enumerate(gkf.split(X_lab, y_lab, groups=a_lab)):
+        dtrain = lgb.Dataset(X_lab[tr_idx], label=y_lab[tr_idx], feature_name=FEATURE_NAMES)
+        dval = lgb.Dataset(X_lab[va_idx], label=y_lab[va_idx], feature_name=FEATURE_NAMES, reference=dtrain)
+        model1 = lgb.train(
+            p1_params,
+            dtrain,
+            num_boost_round=1500,
+            valid_sets=[dval],
+            callbacks=[lgb.early_stopping(50, verbose=False)],
+        )
+        s1_best_iters.append(model1.best_iteration)
+
+        # Score ALL 50k x 50k candidates so B-side competition features match inference scale
+        p1_all = model1.predict(X_all, num_iteration=model1.best_iteration, num_threads=1).astype(np.float32)
+        comp_all = compute_competition_features(p1_all, blk.a_idx, blk.b_idx)
+
+        va_global_idx = labeled_all_indices[va_idx]
+        oof_p1[va_idx] = p1_all[va_global_idx]
+        oof_comp[va_idx] = comp_all[va_global_idx]
+        print(f"      Stage-1 Fold {fold}: best_iter={model1.best_iteration}")
+
+    print(f"[4/6] Stage-1 5-fold CV done in {time.perf_counter() - t_s1:.2f}s (mean best_iter={np.mean(s1_best_iters):.1f})")
+
+    # 5-fold GroupKFold Stage 2 (pruned to p1 >= 0.005 for parity with inference)
+    s2_gate = oof_p1 >= 0.005
+    dropped_pos = int(np.sum((~s2_gate) & (y_lab == 1)))
+    print(f"      Stage-2 gate (p1 >= 0.005): {int(s2_gate.sum()):,}/{len(y_lab):,} pairs kept (positives below gate: {dropped_pos})")
+
+    X2_lab = np.hstack([X_lab, oof_comp])
+    oof_p2 = np.zeros(len(y_lab), dtype=np.float32)
+    s2_best_iters = []
+    p2_params = stage2_params()
+
+    t_s2 = time.perf_counter()
+    for fold, (tr_idx, va_idx) in enumerate(gkf.split(X2_lab, y_lab, groups=a_lab)):
+        tr_sub = tr_idx[s2_gate[tr_idx]]
+        va_sub = va_idx[s2_gate[va_idx]]
+        dtrain = lgb.Dataset(X2_lab[tr_sub], label=y_lab[tr_sub], feature_name=STAGE2_FEATURE_NAMES)
+        dval = lgb.Dataset(X2_lab[va_sub], label=y_lab[va_sub], feature_name=STAGE2_FEATURE_NAMES, reference=dtrain)
+        model2 = lgb.train(
+            p2_params,
+            dtrain,
+            num_boost_round=1500,
+            valid_sets=[dval],
+            callbacks=[lgb.early_stopping(50, verbose=False)],
+        )
+        s2_best_iters.append(model2.best_iteration)
+        oof_p2[va_sub] = model2.predict(X2_lab[va_sub], num_iteration=model2.best_iteration, num_threads=1).astype(np.float32)
+        print(f"      Stage-2 Fold {fold}: best_iter={model2.best_iteration}")
+
+    print(f"[5/6] Stage-2 5-fold CV done in {time.perf_counter() - t_s2:.2f}s (mean best_iter={np.mean(s2_best_iters):.1f})")
+
+    # Evaluation (end-to-end denominator = ALL 1,649 GT positives)
+    tau1, p1, r1, f1_1 = _find_best_f1(oof_p1, y_lab, total_gt_pos)
+    tau2, p2, r2, f1_2 = _find_best_f1(oof_p2, y_lab, total_gt_pos)
+    print("\n" + "=" * 72)
+    print("END-TO-END OOF EVALUATION (Recall denominator = all 1,649 GT positives)")
+    print("=" * 72)
+    print(f"Stage-1 OOF (tau={tau1:.3f}): P={p1:.4f}, R={r1:.4f}, F1={f1_1:.4f}")
+    print(f"Stage-2 OOF (tau={tau2:.3f}): P={p2:.4f}, R={r2:.4f}, F1={f1_2:.4f}")
+
+    labeled_a_ids = np.array(sorted(labeled_a_set), dtype=np.int32)
+    ci = _bootstrap_ci(oof_p2, y_lab, a_lab, labeled_a_ids, gt_counts_by_a, tau2, n_boot=1000)
+    print(f"Bootstrap 95% CI (Stage-2): "
+          f"P=[{ci['precision_ci'][0]:.4f}, {ci['precision_ci'][1]:.4f}], "
+          f"R=[{ci['recall_ci'][0]:.4f}, {ci['recall_ci'][1]:.4f}], "
+          f"F1=[{ci['f1_ci'][0]:.4f}, {ci['f1_ci'][1]:.4f}]")
+
+    # Train final Stage-1 and Stage-2 models on all 2,500 labeled A-records
+    final_s1_rounds = max(10, int(round(np.mean(s1_best_iters))))
+    final_s2_rounds = max(10, int(round(np.mean(s2_best_iters))))
+    final_m1 = lgb.train(
+        p1_params,
+        lgb.Dataset(X_lab, label=y_lab, feature_name=FEATURE_NAMES),
+        num_boost_round=final_s1_rounds,
+    )
+    final_m2 = lgb.train(
+        p2_params,
+        lgb.Dataset(X2_lab[s2_gate], label=y_lab[s2_gate], feature_name=STAGE2_FEATURE_NAMES),
+        num_boost_round=final_s2_rounds,
+    )
+
+    model_dir = BASE_DIR / "model"
+    model_dir.mkdir(exist_ok=True)
+    final_m1.save_model(str(model_dir / "stage1.lgb"))
+    final_m2.save_model(str(model_dir / "stage2.lgb"))
+    meta = {
+        "feature_names_stage1": FEATURE_NAMES,
+        "feature_names_stage2": STAGE2_FEATURE_NAMES,
+        "threshold": tau2,
+        "cv_metrics": {
+            "blocking_recall": blocked_tp / total_gt_pos,
+            "stage1": {"tau": tau1, "precision": p1, "recall": r1, "f1": f1_1},
+            "stage2": {"tau": tau2, "precision": p2, "recall": r2, "f1": f1_2},
+            "bootstrap_95_ci": ci,
+        },
+        "final_rounds": {"stage1": final_s1_rounds, "stage2": final_s2_rounds},
+    }
+    with open(model_dir / "meta.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2)
+    print(f"[6/6] Saved models to {model_dir}")
+
+    # Top 15 feature importances (Stage 2 gain)
+    gains = final_m2.feature_importance(importance_type="gain")
+    feat_imp = sorted(zip(STAGE2_FEATURE_NAMES, gains), key=lambda x: -x[1])
+    print("\n" + "=" * 72)
+    print("TOP 15 FEATURES (Stage-2 Gain)")
+    print("=" * 72)
+    for name, g in feat_imp[:15]:
+        print(f"  {name:28s}: {g:12.1f}")
+
+    # Error analysis: 15 FPs and 15 FNs
+    pred_pos = oof_p2 >= tau2
+    fp_indices = np.flatnonzero(pred_pos & (y_lab == 0))
+    fn_indices = np.flatnonzero((~pred_pos) & (y_lab == 1))
+
+    fp_sorted = fp_indices[np.argsort(-oof_p2[fp_indices])]
+    fn_sorted = fn_indices[np.argsort(oof_p2[fn_indices])]
+
+    print("\n" + "=" * 72)
+    print(f"ERROR ANALYSIS: 15 REPRESENTATIVE FALSE POSITIVES (total FP={len(fp_indices)})")
+    print("=" * 72)
+    for idx in fp_sorted[:15]:
+        gi = labeled_all_indices[idx]
+        ai, bi = int(blk.a_idx[gi]), int(blk.b_idx[gi])
+        ra, rb = reg_a.raw_rows[ai], reg_b.raw_rows[bi]
+        print(f"  p1={oof_p1[idx]:.3f} p2={oof_p2[idx]:.3f} | A: {ra['record_id']} {ra['name']!r} [{ra['jurisdiction']},{ra['city']},{ra['address_line']},{ra['incorporated']}]")
+        print(f"                      | B: {rb['record_id']} {rb['name']!r} [{rb['jurisdiction']},{rb['city']},{rb['address_line']},{rb['incorporated']}]")
+
+    print("\n" + "=" * 72)
+    print(f"ERROR ANALYSIS: 15 REPRESENTATIVE FALSE NEGATIVES IN BLOCKED (total blocked FN={len(fn_indices)}, unblocked={total_gt_pos - blocked_tp})")
+    print("=" * 72)
+    for idx in fn_sorted[:15]:
+        gi = labeled_all_indices[idx]
+        ai, bi = int(blk.a_idx[gi]), int(blk.b_idx[gi])
+        ra, rb = reg_a.raw_rows[ai], reg_b.raw_rows[bi]
+        print(f"  p1={oof_p1[idx]:.3f} p2={oof_p2[idx]:.3f} | A: {ra['record_id']} {ra['name']!r} [{ra['jurisdiction']},{ra['city']},{ra['address_line']},{ra['incorporated']}]")
+        print(f"                      | B: {rb['record_id']} {rb['name']!r} [{rb['jurisdiction']},{rb['city']},{rb['address_line']},{rb['incorporated']}]")
+
+
+if __name__ == "__main__":
+    main()
 </file>
 
 </files>
