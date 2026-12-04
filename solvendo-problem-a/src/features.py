@@ -1,4 +1,4 @@
-"""Fast C-backed pairwise + metadata specificity feature extraction."""
+"""Streamlined C-backed pairwise + metadata specificity feature extraction."""
 from __future__ import annotations
 
 import math
@@ -6,7 +6,7 @@ from typing import List
 
 import numpy as np
 from rapidfuzz import fuzz
-from rapidfuzz.distance import DamerauLevenshtein, JaroWinkler
+from rapidfuzz.distance import JaroWinkler, Levenshtein
 
 from src.blocking import BlockingResult
 from src.normalize import RegisterData
@@ -20,12 +20,11 @@ FEATURE_NAMES: List[str] = [
     "core_token_set",
     "core_partial",
     "core_jw",
-    "core_dl",
+    "core_lev",
     "nospace_ratio",
-    "nospace_dl",
     "first_tok_exact",
     "first_tok_jw",
-    "first_tok_dl",
+    "first_tok_lev",
     "idf_jaccard",
     "non_first_tok_overlap",
     "non_first_tok_mismatch_cnt",
@@ -44,7 +43,6 @@ FEATURE_NAMES: List[str] = [
     "full_date_state",
     "both_present_field_count",
     "structured_conflict_count",
-    # V2 Specificity, missing-name, truncation, and exact-address features
     "log_city_freq",
     "log_city_year_freq",
     "log_fulldate_loc_freq",
@@ -73,7 +71,7 @@ def extract_pairwise_features(
     reg_b: RegisterData,
     blk: BlockingResult,
 ) -> np.ndarray:
-    """Compute float32 feature matrix (N, len(FEATURE_NAMES)) for all candidate pairs."""
+    """Compute C-contiguous float32 feature matrix (N, len(FEATURE_NAMES)) for Stage-0 survivors."""
     a_idx = blk.a_idx
     b_idx = blk.b_idx
     n = len(a_idx)
@@ -81,11 +79,11 @@ def extract_pairwise_features(
     if n == 0:
         return X
 
-    # Already computed in BlockingResult
+    # Precomputed in BlockingResult
     X[:, 0] = blk.char_cos
     X[:, 1] = blk.word_cos
+    X[:, 6] = blk.core_jw
 
-    # Precompute per-row structures once (O(50k) instead of O(1.2M))
     _idf_get = blk.token_idf.get
     tok_sets_a = [set(t) for t in reg_a.tokens]
     tok_sets_b = [set(t) for t in reg_b.tokens]
@@ -102,7 +100,7 @@ def extract_pairwise_features(
     _tset = fuzz.token_set_ratio
     _partial = fuzz.partial_ratio
     _jw = JaroWinkler.normalized_similarity
-    _dl = DamerauLevenshtein.normalized_similarity
+    _lev = Levenshtein.normalized_similarity
 
     core_a_l = reg_a.core_name
     core_b_l = reg_b.core_name
@@ -137,14 +135,16 @@ def extract_pairwise_features(
 
     a_list = a_idx.tolist()
     b_list = b_idx.tolist()
+    c0_list = blk.char_cos.tolist()
+    c6_list = blk.core_jw.tolist()
 
-    c0 = X[:, 0]
+    c2, c3, c4, c5 = X[:, 2], X[:, 3], X[:, 4], X[:, 5]
+    c7, c8, c9, c10, c11 = X[:, 7], X[:, 8], X[:, 9], X[:, 10], X[:, 11]
+    c12, c13, c14, c15, c16, c17 = X[:, 12], X[:, 13], X[:, 14], X[:, 15], X[:, 16], X[:, 17]
     (
-        c2, c3, c4, c5, c6, c7, c8, c9,
-        c10, c11, c12, c13, c14, c15, c16, c17, c18,
-        c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30,
-        c31, c32, c33, c34, c35, c36, c37, c38, c39,
-    ) = (X[:, j] for j in range(2, 40))
+        c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29,
+        c30, c31, c32, c33, c34, c35, c36, c37, c38,
+    ) = (X[:, j] for j in range(18, 39))
 
     _log1p = math.log1p
 
@@ -152,8 +152,8 @@ def extract_pairwise_features(
         ai = a_list[i]
         bi = b_list[i]
 
-        c35[i] = log_nf_a[ai]
-        c36[i] = log_nf_b[bi]
+        c34[i] = log_nf_a[ai]
+        c35[i] = log_nf_b[bi]
 
         ca = core_a_l[ai]
         cb = core_b_l[bi]
@@ -163,7 +163,6 @@ def extract_pairwise_features(
                 c3[i] = 1.0
                 c4[i] = 1.0
                 c5[i] = 1.0
-                c6[i] = 1.0
                 c7[i] = 1.0
                 c8[i] = 1.0
                 c9[i] = 1.0
@@ -171,53 +170,45 @@ def extract_pairwise_features(
                 c11[i] = 1.0
                 c12[i] = 1.0
                 c13[i] = 1.0
-                c14[i] = 1.0
-                c17[i] = 1.0
+                c16[i] = 1.0
             else:
-                jw_val = _jw(ca, cb)
-                c6[i] = jw_val
+                jw_val = c6_list[i]
                 la = len(ca)
                 lb = len(cb)
-                c16[i] = float(abs(la - lb))
-                c17[i] = float(min(la, lb)) / float(max(la, lb))
+                c15[i] = float(abs(la - lb))
+                c16[i] = float(min(la, lb)) / float(max(la, lb))
 
                 ta = toks_a_l[ai]
                 tb = toks_b_l[bi]
-                c18[i] = float(abs(len(ta) - len(tb)))
+                c17[i] = float(abs(len(ta) - len(tb)))
 
-                # Prefix truncation check
                 if la >= 6 and lb >= 6:
                     if la <= lb:
                         shorter, longer = ca, cb
                     else:
                         shorter, longer = cb, ca
                     if longer.startswith(shorter) or _ratio(longer[: len(shorter)], shorter) >= 92.0:
-                        c38[i] = 1.0
+                        c37[i] = 1.0
 
                 fta = ft_a_l[ai]
                 ftb = ft_b_l[bi]
                 if fta == ftb:
+                    c9[i] = 1.0
                     c10[i] = 1.0
                     c11[i] = 1.0
-                    c12[i] = 1.0
                 else:
-                    c11[i] = _jw(fta, ftb)
+                    c10[i] = _jw(fta, ftb)
                     if jw_val >= 0.65:
-                        c12[i] = _dl(fta, ftb)
+                        c11[i] = _lev(fta, ftb)
 
-                if jw_val >= 0.55 or c0[i] >= 0.25:
+                if jw_val >= 0.50 or c0_list[i] >= 0.25:
                     c2[i] = _ratio(ca, cb) * 0.01
                     c3[i] = _tsort(ca, cb) * 0.01
                     c4[i] = _tset(ca, cb) * 0.01
                     c5[i] = _partial(ca, cb) * 0.01
-                    nsa = ns_a_l[ai]
-                    nsb = ns_b_l[bi]
-                    c8[i] = _ratio(nsa, nsb) * 0.01
-                    if jw_val >= 0.65:
-                        c7[i] = _dl(ca, cb)
-                        c9[i] = _dl(nsa, nsb)
+                    c7[i] = _lev(ca, cb)
+                    c8[i] = _ratio(ns_a_l[ai], ns_b_l[bi]) * 0.01
 
-                    # Soft IDF-weighted token Jaccard (>=0.82)
                     set_a = tok_sets_a[ai]
                     set_b = tok_sets_b[bi]
                     common = set_a & set_b
@@ -243,16 +234,15 @@ def extract_pairwise_features(
                                 w_avg = 0.5 * (_idf_get(t1, 1.0) + _idf_get(best_t2, 1.0))
                                 inter_w += best_sim * w_avg
                                 union_w -= w_avg
-                    c13[i] = inter_w / union_w if union_w > 0.0 else 0.0
+                    c12[i] = inter_w / union_w if union_w > 0.0 else 0.0
 
-                    # Non-first token overlap & high-IDF mismatch count
                     nfa = ta[1:]
                     nfb = tb[1:]
                     if nfa or nfb:
                         if not nfa or not nfb:
-                            c14[i] = 0.0
+                            c13[i] = 0.0
                             rem_nf = nfa if nfa else nfb
-                            c15[i] = float(sum(1 for t in rem_nf if _idf_get(t, 1.0) >= 3.5))
+                            c14[i] = float(sum(1 for t in rem_nf if _idf_get(t, 1.0) >= 3.5))
                         else:
                             matched_a = 0
                             matched_b = set()
@@ -271,11 +261,11 @@ def extract_pairwise_features(
                             for j2, t2 in enumerate(nfb):
                                 if j2 not in matched_b and _idf_get(t2, 1.0) >= 3.5:
                                     mismatch_cnt += 1
-                            c14[i] = float(matched_a + len(matched_b)) / float(len(nfa) + len(nfb))
-                            c15[i] = float(mismatch_cnt)
+                            c13[i] = float(matched_a + len(matched_b)) / float(len(nfa) + len(nfb))
+                            c14[i] = float(mismatch_cnt)
         else:
-            c37[i] = 1.0  # either_name_missing
-            c16[i] = float(abs(len(ca) - len(cb)))
+            c36[i] = 1.0  # either_name_missing
+            c15[i] = float(abs(len(ca) - len(cb)))
 
         # Structured attributes + metadata specificity
         conflicts = 0
@@ -284,90 +274,90 @@ def extract_pairwise_features(
         jra, jrb = jraw_a_l[ai], jraw_b_l[bi]
         if jra and jrb:
             both_cnt += 1
-            c19[i] = 1.0 if jra == jrb else -1.0
+            c18[i] = 1.0 if jra == jrb else -1.0
 
         jia, jib = jinf_a_l[ai], jinf_b_l[bi]
         if jia and jib:
             if jia == jib:
-                c20[i] = 1.0
+                c19[i] = 1.0
             else:
-                c20[i] = -1.0
+                c19[i] = -1.0
                 conflicts += 1
 
         lfa, lfb = lf_a_l[ai], lf_b_l[bi]
         if lfa != "NONE" and lfb != "NONE":
             if lfa == lfb:
-                c21[i] = 1.0
+                c20[i] = 1.0
             elif frozenset({lfa, lfb}) in _COMPAT_LEGAL:
-                c21[i] = 0.5
+                c20[i] = 0.5
             else:
-                c21[i] = -1.0
+                c20[i] = -1.0
 
         cca, ccb = cc_a_l[ai], cc_b_l[bi]
         if cca and ccb:
             both_cnt += 1
             if cca == ccb:
-                c22[i] = 0.75 if (cab_a_l[ai] or cab_b_l[bi]) else 1.0
-                c31[i] = _log1p(city_freq_get(cca, 0))
+                c21[i] = 0.75 if (cab_a_l[ai] or cab_b_l[bi]) else 1.0
+                c30[i] = _log1p(city_freq_get(cca, 0))
             else:
-                c22[i] = -1.0
-                c31[i] = -1.0
+                c21[i] = -1.0
+                c30[i] = -1.0
                 conflicts += 1
-            c23[i] = _jw(cn_a_l[ai], cn_b_l[bi])
+            c22[i] = _jw(cn_a_l[ai], cn_b_l[bi])
         else:
-            c23[i] = -1.0
-            c31[i] = -1.0
+            c22[i] = -1.0
+            c30[i] = -1.0
 
         sna, snb = snum_a_l[ai], snum_b_l[bi]
         sta, stb = stype_a_l[ai], stype_b_l[bi]
         if sna is not None and snb is not None:
             if sna == snb:
-                c24[i] = 1.0
+                c23[i] = 1.0
                 if cca and cca == ccb and sta and sta == stb:
-                    c39[i] = 1.0
-                    c34[i] = _log1p(addr_freq_get((cca, sna, sta), 0))
+                    c38[i] = 1.0
+                    c33[i] = _log1p(addr_freq_get((cca, sna, sta), 0))
                 else:
-                    c34[i] = -1.0
+                    c33[i] = -1.0
             else:
-                c24[i] = -1.0
-                c34[i] = -1.0
+                c23[i] = -1.0
+                c33[i] = -1.0
                 if cca and cca == ccb:
-                    c39[i] = -1.0
+                    c38[i] = -1.0
                 conflicts += 1
         else:
-            c34[i] = -1.0
+            c33[i] = -1.0
 
         aa, ab = addr_a_l[ai], addr_b_l[bi]
         if aa and ab:
             both_cnt += 1
-            c25[i] = _tsort(aa, ab) * 0.01
+            c24[i] = _tsort(aa, ab) * 0.01
         else:
-            c25[i] = -1.0
+            c24[i] = -1.0
 
         ya, yb = yr_a_l[ai], yr_b_l[bi]
         if ya is not None and yb is not None:
             both_cnt += 1
             if ya == yb:
-                c26[i] = 1.0
-                c27[i] = 0.0
+                c25[i] = 1.0
+                c26[i] = 0.0
                 if cca and cca == ccb:
-                    c32[i] = _log1p(cy_freq_get((cca, ya), 0))
+                    c31[i] = _log1p(cy_freq_get((cca, ya), 0))
                 else:
-                    c32[i] = -1.0
+                    c31[i] = -1.0
             else:
-                c26[i] = -1.0
-                c27[i] = float(abs(ya - yb))
-                c32[i] = -1.0
+                c25[i] = -1.0
+                c26[i] = float(abs(ya - yb))
+                c31[i] = -1.0
                 conflicts += 1
         else:
-            c27[i] = -1.0
-            c32[i] = -1.0
+            c26[i] = -1.0
+            c31[i] = -1.0
 
         mda, mdb = md_a_l[ai], md_b_l[bi]
         if ya is not None and yb is not None and mda and mdb:
             inter_md = mda & mdb
             if ya == yb and inter_md:
-                c28[i] = 1.0
+                c27[i] = 1.0
                 min_fd = 1_000_000_000
                 for mm, dd in inter_md:
                     if cca and cca == ccb:
@@ -378,15 +368,15 @@ def extract_pairwise_features(
                         cnt_j = fd_freq_get((jia, ya, mm, dd), 0)
                         if cnt_j > 0 and cnt_j < min_fd:
                             min_fd = cnt_j
-                c33[i] = _log1p(min_fd) if min_fd < 1_000_000_000 else -1.0
+                c32[i] = _log1p(min_fd) if min_fd < 1_000_000_000 else -1.0
             else:
-                c28[i] = -1.0
-                c33[i] = -1.0
+                c27[i] = -1.0
+                c32[i] = -1.0
                 conflicts += 1
         else:
-            c33[i] = -1.0
+            c32[i] = -1.0
 
-        c29[i] = float(both_cnt)
-        c30[i] = float(conflicts)
+        c28[i] = float(both_cnt)
+        c29[i] = float(conflicts)
 
-    return X
+    return np.ascontiguousarray(X, dtype=np.float32)

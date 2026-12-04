@@ -42,30 +42,42 @@ def main():
     m1, m2, meta = load_models(BASE_DIR / "model")
     tau = float(meta["threshold"])
 
+    n_s2 = 0
     if len(blk.a_idx) > 0:
         p1 = m1.predict(X1, num_threads=1).astype(np.float32)
-        comp = compute_competition_features(p1, blk.a_idx, blk.b_idx)
-        X2 = np.hstack([X1, comp])
-        p2 = m2.predict(X2, num_threads=1).astype(np.float32)
-        sel = np.flatnonzero(p2 >= tau)
-    else:
-        sel = np.empty(0, dtype=np.int64)
-    t4 = time.perf_counter()
+        t4 = time.perf_counter()
 
-    # Write headerless UTF-8 CSV of unique (a_record_id, b_record_id) pairs
-    # blk.a_idx, blk.b_idx are already deduplicated and sorted by (a_idx, b_idx)
+        comp = compute_competition_features(p1, blk.a_idx, blk.b_idx)
+        t5 = time.perf_counter()
+
+        s2_mask = p1 >= 0.005
+        s2_idx = np.flatnonzero(s2_mask)
+        n_s2 = len(s2_idx)
+        if n_s2 > 0:
+            X2_sub = np.hstack([X1[s2_idx], comp[s2_idx]])
+            p2_sub = m2.predict(X2_sub, num_threads=1).astype(np.float32)
+            sel = s2_idx[p2_sub >= tau]
+        else:
+            sel = np.empty(0, dtype=np.int64)
+        t6 = time.perf_counter()
+    else:
+        t4 = t5 = t6 = t3
+        sel = np.empty(0, dtype=np.int64)
+
     a_ids = reg_a.record_ids
     b_ids = reg_b.record_ids
     with open(path_out, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         for idx in sel.tolist():
             writer.writerow((a_ids[int(blk.a_idx[idx])], b_ids[int(blk.b_idx[idx])]))
-    t5 = time.perf_counter()
+    t7 = time.perf_counter()
 
     print(
-        f"Timing (s): Load+Norm={t1-t0:.2f} | Blocking={t2-t1:.2f} | "
-        f"Features={t3-t2:.2f} | Stage1+Group+Stage2={t4-t3:.2f} | "
-        f"Write={t5-t4:.2f} | Total={t5-t0:.2f} | Pairs={len(sel):,}"
+        f"Timing (s): Load+Norm={t1-t0:.2f} | Blocking={blk.stats['blocking_time_s']:.2f} | "
+        f"Stage0={blk.stats['stage0_time_s']:.2f} | Features={t3-t2:.2f} | "
+        f"Stage1={t4-t3:.2f} | GroupStats={t5-t4:.2f} | Stage2={t6-t5:.2f} | "
+        f"Write={t7-t6:.2f} | Total={t7-t0:.2f} | "
+        f"Cands={blk.stats['n_raw']:,}->{blk.stats['n_stage0']:,}->{n_s2:,} | Pairs={len(sel):,}"
     )
 
 

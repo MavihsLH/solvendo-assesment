@@ -118,8 +118,8 @@ def main():
     print(f"[1/6] Load + Normalize: {t_norm - t_start:.2f}s")
 
     blk = generate_candidates(reg_a, reg_b)
-    print(f"[2/6] Blocking: {blk.stats['total_time_s']:.2f}s | "
-          f"total_cands={blk.stats['n_candidates']:,} | avg_per_a={blk.stats['avg_per_a']:.2f}")
+    print(f"[2/6] Blocking: {blk.stats['blocking_time_s']:.2f}s (raw={blk.stats['n_raw']:,}) | "
+          f"Stage0: {blk.stats['stage0_time_s']:.2f}s (survivors={blk.stats['n_stage0']:,}, avg={blk.stats['avg_stage0_per_a']:.2f})")
 
     # Load ground truth
     a_map = {rid: i for i, rid in enumerate(reg_a.record_ids)}
@@ -140,11 +140,13 @@ def main():
                 gt_counts_by_a[ai] += 1
 
     total_gt_pos = len(gt_pairs_packed)
+    raw_packed = (blk.raw_a_idx.astype(np.int64) << 32) | blk.raw_b_idx.astype(np.int64)
+    raw_tp = sum(1 for p in raw_packed.tolist() if int(p) in gt_pairs_packed)
     cand_packed = (blk.a_idx.astype(np.int64) << 32) | blk.b_idx.astype(np.int64)
     in_gt = np.array([int(p) in gt_pairs_packed for p in cand_packed.tolist()], dtype=np.int8)
     blocked_tp = int(in_gt.sum())
-    print(f"      Blocking recall on sample_key: {blocked_tp}/{total_gt_pos} "
-          f"({blocked_tp / total_gt_pos * 100:.2f}%)")
+    print(f"      Blocking recall: {raw_tp}/{total_gt_pos} ({raw_tp / total_gt_pos * 100:.2f}%) | "
+          f"Stage0 recall: {blocked_tp}/{total_gt_pos} ({blocked_tp / total_gt_pos * 100:.2f}%)")
 
     t_f0 = time.perf_counter()
     X_all = extract_pairwise_features(reg_a, reg_b, blk)
@@ -190,7 +192,11 @@ def main():
 
     print(f"[4/6] Stage-1 5-fold CV done in {time.perf_counter() - t_s1:.2f}s (mean best_iter={np.mean(s1_best_iters):.1f})")
 
-    # 5-fold GroupKFold Stage 2
+    # 5-fold GroupKFold Stage 2 (pruned to p1 >= 0.005 for parity with inference)
+    s2_gate = oof_p1 >= 0.005
+    dropped_pos = int(np.sum((~s2_gate) & (y_lab == 1)))
+    print(f"      Stage-2 gate (p1 >= 0.005): {int(s2_gate.sum()):,}/{len(y_lab):,} pairs kept (positives below gate: {dropped_pos})")
+
     X2_lab = np.hstack([X_lab, oof_comp])
     oof_p2 = np.zeros(len(y_lab), dtype=np.float32)
     s2_best_iters = []
@@ -198,8 +204,10 @@ def main():
 
     t_s2 = time.perf_counter()
     for fold, (tr_idx, va_idx) in enumerate(gkf.split(X2_lab, y_lab, groups=a_lab)):
-        dtrain = lgb.Dataset(X2_lab[tr_idx], label=y_lab[tr_idx], feature_name=STAGE2_FEATURE_NAMES)
-        dval = lgb.Dataset(X2_lab[va_idx], label=y_lab[va_idx], feature_name=STAGE2_FEATURE_NAMES, reference=dtrain)
+        tr_sub = tr_idx[s2_gate[tr_idx]]
+        va_sub = va_idx[s2_gate[va_idx]]
+        dtrain = lgb.Dataset(X2_lab[tr_sub], label=y_lab[tr_sub], feature_name=STAGE2_FEATURE_NAMES)
+        dval = lgb.Dataset(X2_lab[va_sub], label=y_lab[va_sub], feature_name=STAGE2_FEATURE_NAMES, reference=dtrain)
         model2 = lgb.train(
             p2_params,
             dtrain,
@@ -208,7 +216,7 @@ def main():
             callbacks=[lgb.early_stopping(50, verbose=False)],
         )
         s2_best_iters.append(model2.best_iteration)
-        oof_p2[va_idx] = model2.predict(X2_lab[va_idx], num_iteration=model2.best_iteration, num_threads=1).astype(np.float32)
+        oof_p2[va_sub] = model2.predict(X2_lab[va_sub], num_iteration=model2.best_iteration, num_threads=1).astype(np.float32)
         print(f"      Stage-2 Fold {fold}: best_iter={model2.best_iteration}")
 
     print(f"[5/6] Stage-2 5-fold CV done in {time.perf_counter() - t_s2:.2f}s (mean best_iter={np.mean(s2_best_iters):.1f})")
@@ -239,7 +247,7 @@ def main():
     )
     final_m2 = lgb.train(
         p2_params,
-        lgb.Dataset(X2_lab, label=y_lab, feature_name=STAGE2_FEATURE_NAMES),
+        lgb.Dataset(X2_lab[s2_gate], label=y_lab[s2_gate], feature_name=STAGE2_FEATURE_NAMES),
         num_boost_round=final_s2_rounds,
     )
 

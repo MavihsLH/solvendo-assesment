@@ -7,12 +7,11 @@
     "core_token_set",
     "core_partial",
     "core_jw",
-    "core_dl",
+    "core_lev",
     "nospace_ratio",
-    "nospace_dl",
     "first_tok_exact",
     "first_tok_jw",
-    "first_tok_dl",
+    "first_tok_lev",
     "idf_jaccard",
     "non_first_tok_overlap",
     "non_first_tok_mismatch_cnt",
@@ -49,12 +48,11 @@
     "core_token_set",
     "core_partial",
     "core_jw",
-    "core_dl",
+    "core_lev",
     "nospace_ratio",
-    "nospace_dl",
     "first_tok_exact",
     "first_tok_jw",
-    "first_tok_dl",
+    "first_tok_lev",
     "idf_jaccard",
     "non_first_tok_overlap",
     "non_first_tok_mismatch_cnt",
@@ -101,38 +99,38 @@
     "p1_b_rank",
     "p1_b_cnt_gt_05"
   ],
-  "threshold": 0.33999999999999997,
+  "threshold": 0.4049999999999999,
   "cv_metrics": {
-    "blocking_recall": 0.9702850212249848,
+    "blocking_recall": 0.9672528805336568,
     "stage1": {
-      "tau": 0.4599999999999999,
-      "precision": 0.9892676767676768,
-      "recall": 0.9502728926622195,
-      "f1": 0.9693782864212805
+      "tau": 0.27499999999999997,
+      "precision": 0.9842866121935889,
+      "recall": 0.9496664645239539,
+      "f1": 0.9666666666666666
     },
     "stage2": {
-      "tau": 0.33999999999999997,
-      "precision": 0.9874765184721352,
-      "recall": 0.9563371740448757,
-      "f1": 0.9716574245224893
+      "tau": 0.4049999999999999,
+      "precision": 0.9899117276166457,
+      "recall": 0.9520921770770163,
+      "f1": 0.9706336939721794
     },
     "bootstrap_95_ci": {
       "precision_ci": [
-        0.9819000992027042,
-        0.9922747458343795
+        0.984871811906243,
+        0.9943715701219512
       ],
       "recall_ci": [
-        0.9467932300016773,
-        0.9663609940215445
+        0.9418465227817746,
+        0.962830200236096
       ],
       "f1_ci": [
-        0.9656475370776746,
-        0.9774999999999999
+        0.9647968083435747,
+        0.9767729996042617
       ]
     }
   },
   "final_rounds": {
-    "stage1": 265,
-    "stage2": 242
+    "stage1": 127,
+    "stage2": 268
   }
 }
