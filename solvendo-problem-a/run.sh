@@ -13,4 +13,8 @@ export NUMEXPR_NUM_THREADS=1
 export LOKY_MAX_CPU_COUNT=1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec python3 "${SCRIPT_DIR}/predict.py" "$1" "$2" "$3"
+PYTHON="python3"
+if [ -x "${SCRIPT_DIR}/.venv/bin/python3" ]; then
+    PYTHON="${SCRIPT_DIR}/.venv/bin/python3"
+fi
+exec "${PYTHON}" "${SCRIPT_DIR}/predict.py" "$1" "$2" "$3"
