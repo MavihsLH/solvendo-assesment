@@ -1,0 +1,6 @@
+{
+    "expected_precision": 0.987,
+    "expected_recall": 0.949,
+    "expected_f1": 0.968,
+    "how_you_measured": "Performance was measured using 5-fold GroupKFold cross-validation grouped by a_record_id across all 2,500 A-records (1,649 ground-truth pairs) in sample_key.csv, evaluating end-to-end recall against all 1,649 positives (including unblocked and Stage-0 gated pairs) and computing B-side competition features over the full 50k x 50k candidate graph to match inference scale. Out-of-fold Stage-2 performance achieved 0.9899 precision, 0.9521 recall, and 0.9706 F1 (1,000-iteration bootstrap 95% CI: [0.9648, 0.9768]; 16 false positives), and predicted match multiplicity across all 50,000 A-records (39.9% zero, 57.7% one, 2.4% two, 0.05% three+) closely matched sample_key.csv. Because sample_key.csv covers only a 5% A-side slice and cannot capture hidden-set distribution shift, B-side multiplicity outside the sample, or unseen corruption patterns, the expected scores apply a modest conservative buffer (~0.003 F1) within the lower half of the bootstrap interval."
+}
